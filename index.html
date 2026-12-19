@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<!--
-
-Hola. ¿Había necesidad de ver el código fuente?
-
-  -->
 <html lang="es">
 <head>
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script type="module">
+        import { createEngine } from 'https://esm.sh/@pkhex-everywhere/engine';
+        window.createEngine = createEngine;
+    </script>
+
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Inicio</title>
@@ -18,16 +19,15 @@ Hola. ¿Había necesidad de ver el código fuente?
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Navegación principal">
-    <button class="tab-button active" role="tab" aria-selected="true" data-tab="inicio">
-        Inicio
-    </button>
-    <button class="tab-button" role="tab" aria-selected="false" data-tab="reglas">
-        Reglas
-    </button>
+    <button class="tab-button active" role="tab" aria-selected="true" data-tab="inicio">Inicio</button>
+    <button class="tab-button" role="tab" aria-selected="false" data-tab="reglas">Reglas e información</button>
+    <button class="tab-button" role="tab" aria-selected="false" data-tab="ranking">Ranking</button>
+    <button class="tab-button" role="tab" aria-selected="false" data-tab="tracker">Acceder</button>
+    <button class="tab-button" role="tab" aria-selected="false" data-tab="creditos">Créditos y legal</button>
 </nav>
 
 <main class="tab-container">
-    <!-- INICIO DE LA PESTANA PRINCIPAL -->
+    <!-- INICIO -->
     <section id="inicio" class="tab-panel active" role="tabpanel">
         <h2 align="center">Hola. Me da gusto verte por aquí.</h2>
         <p class="lead">
@@ -36,282 +36,454 @@ Hola. ¿Había necesidad de ver el código fuente?
         </p>
 
         <div class="card-grid">
-            <div class="card">
-                <h3>¿Otra vez Rojo Fuego?</h3>
-                <p>
-                    Sí, otra vez. Decidí tomar esta versión porque la mayoría está familiarizado con esta edición.
-                    Si todo sale bien, esperemos que una futura edición de este evento sea en la cuarta generación.
-                </p>
-            </div>
+            <div class="card"><h3>¿Otra vez Rojo Fuego?</h3><p>Sí, otra vez. Decidí tomar esta versión porque la mayoría está familiarizado con esta edición. Si todo sale bien, esperemos que una futura edición de este evento sea en la cuarta generación.</p></div>
+            <div class="card"><h3>En vivo y en directo</h3><p>Cada jugador transmitirá su partida en vivo en Twitch para que todos disfrutemos las tragedias y buenos momentos.</p></div>
+            <div class="card"><h3>Todo esto con un ranking en vivo</h3><p>Los usuarios pueden actualizar su puntaje en tiempo real, así que podrán ver cómo los puntos suben, bajan y muchos otros datos de las partidas de los participantes.</p></div>
+            <div class="card"><h3>Reglas y puntaje</h3><p>Para cualquier duda, puedes consultar la pestaña de reglas. Allí se encontrará toda la información con respecto al randomlocke.</p></div>
+            <div class="card"><h3>Fecha de inicio</h3><p>Tengo pensado que este evento empiece el <strong>11 de enero de 2027</strong>. Sí, 2027. Esto es porque tengo que trabajar para poder pagar el premio, además de terminar esta página.</p></div>
+            <div class="card"><h3>Agradecimientos</h3><p>De todo corazón, quiero agradecer a los participantes y aquellos que demostraron interés en el evento. Esto es para ustedes, para que pasemos un buen rato y, además, alguien saque un dinero que nunca viene mal. Gracias.</p></div>
+        </div>
+    </section>
 
-            <div class="card">
-                <h3>En vivo y en directo</h3>
-                <p>
-                    Cada jugador transmitirá su partida en vivo en Twitch para que todos disfrutemos las tragedias y
-                    buenos momentos.
-                </p>
-            </div>
+    <!-- REGLAS -->
+    <section id="reglas" class="tab-panel" role="tabpanel">
+        <h2>Reglas del evento</h2>
 
-            <div class="card">
-                <h3>Todo esto con un ranking en vivo</h3>
-                <p>
-                    Los usuarios pueden actualizar su puntaje en tiempo real, así que podrán ver cómo los puntos suben,
-                    bajan y muchos otros datos de las partidas de los participantes.
-                </p>
-            </div>
+        <div class="rules-layout">
+            <!-- ÍNDICE LATERAL -->
+            <aside class="rules-index">
+                <h3>Índice</h3>
+                <ul>
+                    <li><a href="#reglas-basicas">Reglas básicas</a></li>
+                    <li><a href="#situaciones">Situaciones en este evento</a></li>
+                    <li><a href="#considerar">Cosas a considerar</a></li>
+                    <li><a href="#rom">Información de la ROM</a></li>
+                    <li><a href="#randomizacion">Randomización de la ROM</a></li>
+                    <li><a href="#evoluciones">Cambios en evoluciones</a></li>
+                    <li><a href="#techos">Techo de líderes</a></li>
+                    <li><a href="#puntaje">Tabla de puntaje</a></li>
+                    <li><a href="#participantes">Participantes</a></li>
+                </ul>
+            </aside>
 
-            <div class="card">
-                <h3>Reglas y puntaje</h3>
-                <p>
-                    Para cualquier duda, puedes consultar la pestaña de reglas. Allí se encontrará toda la información
-                    con respecto al randomlocke.
-                </p>
-            </div>
+            <!-- CONTENIDO -->
+            <div class="rules-content">
 
-            <div class="card">
-                <h3>Fecha de inicio</h3>
-                <p>
-                    Tengo pensado que este evento empiece el 18 de enero de 2027. Sí, 2027. Esto es porque tengo que
-                    trabajar para poder pagar el premio, además de terminar esta página.
-                </p>
-            </div>
+                <h3 class="section-title" id="reglas-basicas">Reglas básicas de un nuzlocke</h3>
+                <ol class="rules-list">
+                    <li><strong>Solo un Pokémon por cada ruta o zona de captura. Si este por cualquier motivo llega a debilitarse o se escapa, se perderá la captura.</strong></li>
+                    <li><strong>Todo Pokémon debe llevar un apodo/mote SÍ O SÍ. Si este no lo lleva y, no es el último recurso para continuar con la partida, no se podrá usar al Pokémon hasta que este tenga un apodo.</strong></li>
+                    <li><strong>Si un Pokémon se debilita, este se considerará «muerto». Se tendrá que mandar a una caja separada y este ya no será utilizable.</strong></li>
+                    <li><strong>No se pueden comprar objetos curativos. La única forma de adquirir estos objetos será por medio del mapa. Los revivires están prohibidos.</strong></li>
+                    <li><strong>En caso de quedarse sin Pokémon vivos, se declarará la derrota y se podrá empezar una nueva partida. Se empieza con cinco puntos menos (-5).</strong></li>
+                </ol>
 
-            <div class="card">
-                <h3>Agradecimientos</h3>
-                <p>
-                    De todo corazón, quiero agradecer a los participantes y aquellos que demostraron interés en el
-                    evento. Esto es para ustedes, para que pasemos un buen rato y, además, alguien saque un dinero
-                    que nunca viene mal. Gracias.
-                </p>
+                <h3 class="section-title" id="situaciones">Situaciones en este evento</h3>
+                <ol class="rules-list" start="1">
+                    <li><strong>Si el Pokémon que aparece en la primera ruta es de la familia evolutiva de un Pokémon que ya se tiene, se tendrá que buscar otro Pokémon. Si este está muerto, se puede capturar.</strong></li>
+                    <li><strong>Eevee. Se entiende que este Pokémon es especial, así que si se encuentra uno o varios, se pueden capturar, pero cada uno tendrá que terminar en una evolución diferente.</strong></li>
+                    <li><strong>Si el juego se crashea o se interrumpe por un error, se tendrá que hacer todo de nuevo al pie de la letra hasta donde se haya llegado.</strong></li>
+                    <li><strong>Si se ocupa el uso de una MO para continuar el juego y solo un Pokémon muerto puede aprenderla, se podrá utilizar el Pokémon únicamente para cumplir con el avance del juego.</strong></li>
+                </ol>
+
+                <h3 class="section-title" id="considerar">Cosas a considerar</h3>
+                <ol class="rules-list" start="1">
+                    <li><strong>Habrá inmunidad antes del primer gimnasio. Eso quiere decir que las muertes no cuentan, sin embargo, si hay al menos un Pokémon debilitado contra el líder, no se ganarán los puntos por gimnasio perfecto.</strong></li>
+                    <li><strong>Si un Pokémon se excede del nivel máximo del líder de gimnasio / alto mando / campeón, este no podrá ser utilizado en ningún caso hasta que se cumpla la regla del techo de líderes. Por ejemplo, si el techo es de nivel 43 y se tiene un Pokémon de nivel 44 o más, no podrá usarse en encuentros salvajes, estáticos o líderes / alto mando / campeón.</strong></li>
+                    <li><strong>Vamos a ir a saco. Movimientos OHKO y Mismodestino ESTARÁN ACTIVADOS.</strong></li>
+                    <li><strong>Los legendarios están desactivados.</strong></li>
+                    <li><strong>Al no haber legendarios estáticos, se sustituirán por Pokémon aleatorios. Para compensar esto, se podrá capturar y usar al Pokémon que haya salido independientemente de si ya se tiene o no.</strong></li>
+                    <li><strong>Al momento de enfrentarse al Alto Mando, se podrán comprar las medicinas equivalentes a los Pokémon vivos. Por ejemplo, si se tienen treinta (30) Pokémon vivos, podrán ser treinta (30) medicinas.</strong></li>
+                </ol>
+
+                <h3 class="section-title" id="rom">Información de la ROM</h3>
+                <ol class="rules-list" start="1">
+                    <li><strong>Es una ROM de Pokémon Fire Red traducida al español.</strong></li>
+                    <li><strong>Los movimientos están divididos en físico y especial.</strong></li>
+                    <li><strong>Puedes correr desde el primer momento, además de poder correr en interiores.</strong></li>
+                    <li><strong>Los objetos, los nombres de Pokémon y el tipo de entrenador están en minúsculas. Lo demás se queda en mayúsculas.</strong></li>
+                    <li><strong>El jugador se voltea cuando le hablan.</strong></li>
+                    <li><strong>Las MT son infinitas y las MO se pueden olvidar.</strong></li>
+                </ol>
+
+                <h3 class="section-title" id="randomizacion">Randomización de la ROM</h3>
+                <ol class="rules-list" start="1">
+                    <li><strong>Las habilidades son aleatorias y los Pokémon pueden tener una de dos habilidades.</strong></li>
+                    <li><strong>Los Pokémon iniciales son aleatorios, sin embargo, son Pokémon de tres etapas evolutivas.</strong></li>
+                    <li><strong>Los Pokémon estáticos son aleatorios.</strong></li>
+                    <li><strong>Los movimientos que los Pokémon aprenden son aleatorios.</strong></li>
+                    <li><strong>Los NPC tendrán Pokémon aleatorios y con mejores sets de movimientos. Además, los líderes / alto mando / campeón siempre tendrán seis Pokémon. El nivel de fuerza será similar (es decir, el equipo buscará el balance a como sería el combate sin aleatorizar).</strong></li>
+                    <li><strong>Los Pokémon salvajes no son aleatorios. No hay nivel de fuerza similar (es decir, no habrá un balance en las rutas; por ejemplo, puede salir un Tyranitar en la primera ruta).</strong></li>
+                    <li><strong>No hay ningún factor de aleatoriedad en las MT y MO, se quedan igual. Sin embargo, la compatibilidad (la posibilidad de que los Pokémon puedan aprenderla) es aleatoria (por ejemplo, puede pasar que Alakazam no pueda aprender Psíquico). Lo mismo con los tutores.</strong></li>
+                    <li><strong>Los objetos del suelo (incluidos los objetos escondidos) son aleatorios.</strong></li>
+                    <li><strong>Se obtendrá la Pokédex Nacional al inicio del juego.</strong></li>
+                </ol>
+
+                <h3 class="section-title" id="evoluciones">Cambios en evoluciones</h3>
+                <p class="lead">Estos Pokémon evolucionan de forma distinta a la original para facilitar el Nuzlocke.</p>
+
+                <div class="evo-grid">
+                    <!-- Evoluciones por nivel 40 -->
+                    <div class="evo-item">
+                        <span class="evo-from">Kadabra</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 40</span>
+                        </div>
+                        <span class="evo-to">Alakazam</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Machoke</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 40</span>
+                        </div>
+                        <span class="evo-to">Machamp</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Graveler</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 40</span>
+                        </div>
+                        <span class="evo-to">Golem</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Haunter</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 40</span>
+                        </div>
+                        <span class="evo-to">Gengar</span>
+                    </div>
+
+                    <!-- Piedras -->
+                    <div class="evo-item">
+                        <span class="evo-from">Eevee</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Piedra Solar</span>
+                        </div>
+                        <span class="evo-to">Espeon</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Eevee</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Piedra Lunar</span>
+                        </div>
+                        <span class="evo-to">Umbreon</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Feebas</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Piedra Agua</span>
+                        </div>
+                        <span class="evo-to">Milotic</span>
+                    </div>
+
+                    <!-- Bebés -->
+                    <div class="evo-item">
+                        <span class="evo-from">Pichu</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 10</span>
+                        </div>
+                        <span class="evo-to">Pikachu</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Cleffa</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 10</span>
+                        </div>
+                        <span class="evo-to">Clefairy</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Igglybuff</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 10</span>
+                        </div>
+                        <span class="evo-to">Jigglypuff</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Azurill</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 10</span>
+                        </div>
+                        <span class="evo-to">Marill</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Togepi</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 20</span>
+                        </div>
+                        <span class="evo-to">Togetic</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Golbat</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 40</span>
+                        </div>
+                        <span class="evo-to">Crobat</span>
+                    </div>
+
+                    <div class="evo-item">
+                        <span class="evo-from">Chansey</span>
+                        <div class="evo-method">
+                            <span class="evo-arrow">➔</span>
+                            <span class="evo-condition">Nv. 40</span>
+                        </div>
+                        <span class="evo-to">Blissey</span>
+                    </div>
+                </div>
+
+                <h3 class="section-title" id="techos">Techo de líderes</h3>
+                <ol class="rules-list" start="1">
+                    <li><strong>Podrás subir a tus Pokémon hasta el nivel máximo del líder de gimnasio / alto mando / campeón. Para este evento, se hará la segunda vuelta del Alto Mando. Aquí está la lista de los techos de cada líder:</strong></li>
+                </ol>
+
+                <br>
+
+                <div class="table-wrapper">
+                    <table class="score-table">
+                        <thead>
+                        <tr>
+                            <th>Líder</th>
+                            <th class="points-col">Tope de nivel</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td>Brock</td><td class="positive">14</td></tr>
+                        <tr><td>Misty</td><td class="positive">21</td></tr>
+                        <tr><td>Lt. Surge</td><td class="positive">24</td></tr>
+                        <tr><td>Erika</td><td class="positive">29</td></tr>
+                        <tr><td>Koga</td><td class="positive">43</td></tr>
+                        <tr><td>Sabrina</td><td class="positive">43</td></tr>
+                        <tr><td>Blaine</td><td class="positive">47</td></tr>
+                        <tr><td>Giovanni</td><td class="positive">50</td></tr>
+                        <tr><td>Lorelei</td><td class="positive">54 / 66</td></tr>
+                        <tr><td>Bruno</td><td class="positive">56 / 68</td></tr>
+                        <tr><td>Agatha</td><td class="positive">58 / 70</td></tr>
+                        <tr><td>Lance</td><td class="positive">60 / 72</td></tr>
+                        <tr><td>Campeón</td><td class="positive">63 / 75</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="section-title" id="puntaje">Tabla de puntaje</h3>
+
+                <div class="table-wrapper">
+                    <table class="score-table">
+                        <thead>
+                        <tr>
+                            <th>Acción</th>
+                            <th class="points-col">Puntos</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td>Capturar un Pokémon / de regalo / de fósil / o estático</td><td class="positive">+1</td></tr>
+                        <tr><td>Derrotar a un Líder de Gimnasio / Alto mando / Campeón</td><td class="positive">+2</td></tr>
+                        <tr><td>Derrotar a un Líder de Gimnasio / Alto mando / Campeón <strong>sin muertes</strong></td><td class="positive">+3</td></tr>
+                        <tr><td>Pokémon debilitado (muerto)</td><td class="negative">−2</td></tr>
+                        <tr><td>Perder la partida (quedarse sin Pokémon)</td><td class="negative">−5</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 class="section-title" id="participantes">Participantes</h3>
+                <p class="lead">Lista de participantes confirmados (orden alfabético).</p>
+
+                <div class="table-wrapper">
+                    <table class="score-table">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Participante</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+
+                        <tr><td>1</td><td><strong>ConcheTuSofii</strong></td><td><img class="rank-flag" src="https://flagcdn.com/w40/cl.png" alt="CL"></td></tr>
+                        <tr><td>2</td><td><strong>Dekay</strong></td><td><img class="rank-flag" src="https://flagcdn.com/w40/cl.png" alt="CL"></td></tr>
+                        <tr><td>3</td><td><strong>Itami7979</strong></td><td><img class="rank-flag" src="https://flagcdn.com/w40/cl.png" alt="CL"></td></tr>
+                        <tr><td>4</td><td><strong>Joguiss</strong></td><td><img class="rank-flag" src="https://flagcdn.com/w40/co.png" alt="CO"></td></tr>
+                        <tr><td>5</td><td><strong>Khiroga</strong></td><td><img class="rank-flag" src="https://flagcdn.com/w40/es.png" alt="ES"></td></tr>
+                        <tr><td>6</td><td><strong>Milo</strong></td><td><img class="rank-flag" src="https://flagcdn.com/w40/cl.png" alt="CL"></td></tr>
+                        <tr><td>7</td><td><strong>PanchyG</strong></td><td><img class="rank-flag" src="https://flagcdn.com/w40/es.png" alt="ES"></td></tr>
+                        <tr><td>8</td><td><strong>Portgas</strong></td><td><img class="rank-flag" src="https://flagcdn.com/w40/cl.png" alt="CL"></td></tr>
+                        <tr><td>9</td><td><strong>TheMeroFilsy (organizador, no cuenta en el ranking)</strong></td><td>
+                            <img class="rank-flag" src="https://flagcdn.com/w40/mx.png" alt="mx"></td></tr>
+                        <tr><td>10</td><td><strong>Xaveion_</strong></td><td><img class="rank-flag" src="https://flagcdn.com/w40/cl.png" alt="CL"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
             </div>
         </div>
     </section>
 
-    <!-- INICIO DE LA PESTANA REGLAS -->
-    <section id="reglas" class="tab-panel" role="tabpanel">
-        <h2>Reglas del evento</h2>
+    <!-- RANKING -->
 
-        <h3 class="section-title">Reglas básicas</h3>
-        <ol class="rules-list">
-            <li>
-                <strong>Solo un Pokémon por zona. Si este por cualquier motivo llega a debilitarse, se perderá la
-                    captura.
-                </strong>
-            </li>
+    <section id="ranking" class="tab-panel" role="tabpanel">
+        <div class="ranking-header">
+            <h2>Ranking del Evento</h2>
+            <!-- <button id="btn-refresh-ranking" class="btn-secondary btn-small">↻ Actualizar</button> -->
+        </div>
+        <p class="lead">Clasificación en vivo. recuerda: esto se actualiza conforme los participantes registran
+            capturas, muertes y los líderes.</p>
+        <div id="ranking-list" class="ranking-list">
+            <p class="lead">Cargando ranking...</p>
+        </div>
+    </section>
 
-            <li>
-                <strong>Todo Pokémon debe llevar un nombre SÍ O SÍ. Si este no lo lleva y, no es el último recurso para
-                    continuar con la partida, no se podrá usar al Pokémon hasta que este tenga un nombre.
-                </strong>
-            </li>
-
-            <li>
-                <strong>Si un Pokémon se debilita, este se considerará «muerto». Tendrás que mandarlo a
-                    una caja aparte y este ya no será utilizable.
-                </strong>
-            </li>
-
-            <li>
-                <strong>No se pueden comprar objetos curativos. La única forma de adquirir estos objetos será por
-                    medio del mapa. Todo esto puede usarse tanto fuera como en combate. Los revivires están prohibidos.
-                </strong>
-            </li>
-
-            <li>
-                <strong>No habrá legendarios. Para evitar complicaciones y temas de puntaje, los legendarios estarán
-                    desactivados para esta ocasión. (ESTA REGLA TODAVÍA ESTÁ EN CONSIDERACIÓN)
-                </strong>
-            </li>
-
-        </ol>
-
-        <h3 class="section-title">Situaciones en la partida</h3>
-        <ol class="rules-list" start="1">
-            <li>
-                <strong>Si en la primera captura de una zona, el Pokémon que se obtiene es de la misma familia evolutiva
-                    de un Pokémon ya vivo, se tendrá que buscar uno nuevo. Si este está muerto, se puede capturar.
-                </strong>
-            </li>
-
-            <li>
-                <strong>Si en la primera captura de una zona, el Pokémon que se obtiene es de la misma familia evolutiva
-                    de un Pokémon ya vivo, se tendrá que buscar uno nuevo. Si este está muerto, se puede capturar.
-                </strong>
-            </li>
-
-            <li>
-                <strong> Eevee. Se entiende que este Pokémon es especial, así que si se encuentra uno o varios, se
-                    pueden capturar, pero cada uno tendrá que evolucionarse en una evolución diferente.
-                </strong>
-            </li>
-
-            <li>
-                <strong> Si el juego se crashea o se interrumpe por un error, se tendrá que hacer todo de nuevo al pie
-                    de la letra hasta donde se haya llegado.
-                </strong>
-            </li>
-
-            <li>
-                <strong> Si ocupas el uso de una MO para continuar el juego y solo un Pokémon muerto puede aprenderla,
-                    podrás utilizar el Pokémon únicamente para cumplir con el avance del juego.
-                </strong>
-            </li>
-        </ol>
-
-        <h3 class="section-title">Cosas a considerar</h3>
-        <ol class="rules-list" start="1">
-            <li>
-                <strong> Habrá inmunidad antes del primer gimnasio. Eso quiere decir que las muertes no cuentan, sin
-                    embargo, si se pierden Pokémon contra el líder, no se ganarán los puntos por gimnasio perfecto.
-                </strong>
-            </li>
-
-            <li>
-                <strong> Las MT son de uso ilimitado y las MO son olvidables. No habrá que preocuparse por tener que
-                    gastar un espacio de movimiento para una MO.
-                </strong>
-            </li>
-
-            <li>
-                <strong> En caso de perder toda la caja de Pokémon, se tendrá que reiniciar la partida.
-                </strong>
-            </li>
-
-            <li>
-                <strong> No habrá legendarios estáticos, se sustituirá por un Pokémon aleatorio. Para compensar esto,
-                    se podrá capturar y usar al Pokémon que haya salido independientemente de si ya se tiene o no.
-                </strong>
-            </li>
-
-            <li>
-                <strong> Vamos a ir a saco. Movimientos OHKO y Mismodestino ESTÁN ACTIVOS. Cuidado al pelear.
-                </strong>
-            </li>
-
-            <li>
-                <strong> Al momento de enfrentarse al Alto Mando, se podrán comprar las medicinas equivalentes a los
-                    Pokémon vivos. Por ejemplo, si se tienen 30 Pokémon vivos, podrán ser 30 medicinas.
-                </strong>
-            </li>
-        </ol>
-
-        <h3 class="section-title">Techo de líderes</h3>
-        <ol class="rules-list" start="1">
-            <li>
-                <strong> Podrás subir a tus Pokémon hasta el nivel máximo del líder de gimnasio / alto mando / campeón.
-                    Aquí está la lista del techo de cada líder:
-                </strong>
-            </li>
-        </ol>
-
-        <br>
-
-        <div class="table-wrapper">
-            <table class="score-table">
-                <thead>
-                <tr>
-                    <th>Líder</th>
-                    <th class="points-col">Tope de nivel</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>Brock</td>
-                    <td class="positive">14</td>
-                </tr>
-                <tr>
-                    <td>Misty</td>
-                    <td class="positive">21</td>
-                </tr>
-                <tr>
-                    <td>Lt. Surge</td>
-                    <td class="positive">24</td>
-                </tr>
-                <tr>
-                    <td>Erika</td>
-                    <td class="positive">29</td>
-                </tr>
-                <tr>
-                    <td>Koga</td>
-                    <td class="positive">43</td>
-                </tr>
-                <tr>
-                    <td>Sabrina</td>
-                    <td class="positive">43</td>
-                </tr>
-                <tr>
-                    <td>Blaine</td>
-                    <td class="positive">47</td>
-                </tr>
-                <tr>
-                    <td>Giovanni</td>
-                    <td class="positive">50</td>
-                </tr>
-                <tr>
-                    <td>Lorelei</td>
-                    <td class="positive">54</td>
-                </tr>
-                <tr>
-                    <td>Bruno</td>
-                    <td class="positive">56</td>
-                </tr>
-                <tr>
-                    <td>Agatha</td>
-                    <td class="positive">58</td>
-                </tr>
-                <tr>
-                    <td>Lance</td>
-                    <td class="positive">60</td>
-                </tr>
-                <tr>
-                    <td>Campeón</td>
-                    <td class="positive">63</td>
-                </tr>
-                </tbody>
-            </table>
+    <!-- TRACKER -->
+    <section id="tracker" class="tab-panel" role="tabpanel">
+        <div id="auth-view" class="auth-container">
+            <h2 align="center">Acceso al Tracker</h2>
+            <p class="lead">Inicia sesión para registrar tu progreso y subir tu archivo .sav.</p>
+            <form id="login-form" class="auth-form">
+                <div class="input-group">
+                    <label for="email">Correo del evento</label>
+                    <input type="email" id="email" required/>
+                </div>
+                <div class="input-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" required/>
+                </div>
+                <div class="auth-actions">
+                    <button type="submit" class="btn-primary" id="btn-login">Iniciar Sesión</button>
+                </div>
+                <p id="auth-message" class="auth-message"></p>
+            </form>
         </div>
 
-        <h3 class="section-title">Tabla de puntaje</h3>
+        <div id="dashboard-view" class="dashboard-container" style="display: none;">
+            <div class="dashboard-header">
+                <h2>Panel de Entrenador</h2>
+                <button id="btn-logout" class="btn-secondary btn-small">Cerrar Sesión</button>
+            </div>
+            <p class="lead">Bienvenido, <strong id="user-email-display">Cargando...</strong></p>
 
-        <div class="table-wrapper">
-            <table class="score-table">
-                <thead>
-                <tr>
-                    <th>Acción</th>
-                    <th class="points-col">Puntos</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>Capturar un Pokémon / de regalo / de fósil / o estático</td>
-                    <td class="positive">+1</td>
-                </tr>
-                <tr>
-                    <td>Derrotar a un Líder de Gimnasio / Alto mando / Campeón</td>
-                    <td class="positive">+2</td>
-                </tr>
-                <tr>
-                    <td>Derrotar a un Líder de Gimnasio / Alto mando / Campeón <strong>sin muertes</strong></td>
-                    <td class="positive">+3</td>
-                </tr>
-                <tr>
-                    <td>Pokémon debilitado (muerto)</td>
-                    <td class="negative">−2</td>
-                </tr>
-                <tr>
-                    <td>Perder la partida (quedarse sin Pokémon)</td>
-                    <td class="negative">−5</td>
-                </tr>
-                </tbody>
-            </table>
+            <div class="sav-upload-zone" id="drop-zone">
+                <h3>Carga tu partida</h3>
+                <p>Arrastra tu archivo <strong>.sav</strong> aquí o haz clic para buscarlo.</p>
+                <input type="file" id="sav-file-input" accept=".sav" style="display: none;" />
+                <p class="placeholder" id="file-status">Ningún archivo seleccionado</p>
+            </div>
+
+            <h3 class="section-title">Mi Equipo Actual</h3>
+            <div id="party-grid" class="pokemon-grid" style="margin-bottom: 2rem;"></div>
+
+            <div class="sub-tabs">
+                <button class="sub-tab-btn active" data-subtab="capturas">Rutas y Capturas</button>
+                <button class="sub-tab-btn" data-subtab="caja">Caja</button>
+                <button class="sub-tab-btn" data-subtab="muertos">Muertos</button>
+                <button class="sub-tab-btn" data-subtab="ruleta">Líderes y Ruleta</button>
+            </div>
+
+            <!-- CAPTURAS -->
+            <div id="subtab-capturas" class="sub-tab-content active">
+                <div class="route-list-header">
+                    <span>Ruta</span>
+                    <span>Pokémon</span>
+                    <span>Apodo</span>
+                    <span>Estado</span>
+                </div>
+                <div id="route-list-container"></div>
+            </div>
+
+            <!-- CAJA -->
+            <div id="subtab-caja" class="sub-tab-content">
+                <div id="box-grid" class="pokemon-grid"></div>
+            </div>
+
+            <!-- MUERTOS -->
+            <div id="subtab-muertos" class="sub-tab-content">
+                <div id="dead-grid" class="pokemon-grid"></div>
+            </div>
+
+            <!-- RULETA Y JEFES -->
+            <div id="subtab-ruleta" class="sub-tab-content">
+                <h3 class="section-title">Progreso de Jefes</h3>
+                <div id="boss-list-container"></div>
+
+                <h3 class="section-title">Ruleta del Evento</h3>
+                <div class="roulette-box">
+                    <p>Giros disponibles: <strong id="spins-available" style="color: var(--gold); font-size: 1.4rem;">0</strong></p>
+
+                    <div class="roulette-wheel-container">
+                        <div class="roulette-pointer"></div>
+                        <canvas id="roulette-canvas" width="420" height="420"></canvas>
+                    </div>
+
+                    <button id="btn-spin" class="btn-primary">Girar Ruleta</button>
+                    <p id="spin-result" class="lead" style="margin-top: 1rem; min-height: 1.6em;"></p>
+                </div>
+
+                <h3 class="section-title">Historial de Giros</h3>
+                <div id="roulette-history"></div>
+
+                <h3 class="section-title" style="color: var(--negative);">Zona de peligro</h3>
+                <div class="danger-zone">
+                    <p>Si has perdido toda tu run (sin Pokémon vivos), declara la derrota. Se borrará tu progreso y empezarás de cero con <strong>−5 puntos</strong>.</p>
+                    <button id="btn-declare-defeat" class="btn-danger">Declarar derrota</button>
+                    <p id="defeat-status" class="lead" style="margin-top: 0.8rem;"></p>
+                </div>
+            </div>
         </div>
+    </section>
+
+    <!-- CRÉDITOS Y LEGAL -->
+    <section id="creditos" class="tab-panel" role="tabpanel">
+        <h2>Créditos y legal</h2>
+        <p class="lead">Proyecto hecho por y para la comunidad.</p>
+        <ul class="rules-list">
+            <li><strong>Pokémon</strong> es propiedad de Nintendo, Game Freak y Creatures Inc. Este evento no está
+                afiliado, patrocinado o relacionado directamente a ellos.</li>
+            <li><strong>No se distribuyen ROMs ni archivos de guardado</strong> en este sitio.</li>
+            <li>Lector de partidas: <strong>PKHeX.Everywhere</strong> / PKHeX.</li>
+            <li>Backend y base de datos: <strong>Supabase</strong>.</li>
+            <li>Banderas: <strong>flagcdn.com</strong>. Avatares por defecto: <strong>ui-avatars.com</strong>.</li>
+            <li>Evento hecho por: <strong>TheMeroFilsy.</strong></li>
+            <li>Programación, edición y revisión: <strong>TheMeroFilsy, DeepSeek.</strong></li>
+            <li>Parches, ediciones y aditivos en la ROM: <strong>Whack A Hack!</strong></li>
+        </ul>
     </section>
 </main>
 
 <footer class="site-footer">
-    <p>hola</p>
+    <p><strong>LA PÁGINA SIGUE EN CONSTRUCCIÓN - LOS APARTADOS NO SE ENCUENTRAN EN SU VERSIÓN FINAL</strong></p>
 </footer>
 
+<datalist id="pokemon-list-global"></datalist>
+
+<script src="js/manejoSesion.js"></script>
+<script src="js/manejoPokemon.js"></script>
+<script src="js/manejoRutas.js"></script>
 <script src="js/manejoPestanas.js"></script>
+<script src="js/manejoTracker.js"></script>
+<script src="js/manejoSav.js"></script>
+<script src="js/manejoRuleta.js"></script>
+<script src="js/manejoRanking.js"></script>
+<script>
+    checkSession();
+</script>
 </body>
 </html>

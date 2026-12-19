@@ -1,4 +1,6 @@
-/* ---------- Variables ---------- */
+/* ============================================================
+   VARIABLES Y RESET
+   ============================================================ */
 :root {
     --bg: #12121f;
     --bg-alt: #1b1b2e;
@@ -14,7 +16,6 @@
     --radius: 12px;
 }
 
-/* ---------- Reset básico ---------- */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -27,21 +28,21 @@ body {
     flex-direction: column;
 }
 
-/* ---------- Header ---------- */
+/* ============================================================
+   HEADER / FOOTER
+   ============================================================ */
 .site-header {
     text-align: center;
     padding: 2.5rem 1rem 1.5rem;
     background: linear-gradient(180deg, var(--bg-alt) 0%, var(--bg) 100%);
     border-bottom: 1px solid var(--border);
 }
-
 .site-header h1 {
     font-size: clamp(1.8rem, 4vw, 2.8rem);
     color: var(--accent);
     letter-spacing: 0.5px;
     text-shadow: 0 2px 12px rgba(255, 77, 46, 0.35);
 }
-
 .subtitle {
     color: var(--text-dim);
     font-size: 1rem;
@@ -49,8 +50,18 @@ body {
     letter-spacing: 1px;
     text-transform: uppercase;
 }
+.site-footer {
+    text-align: center;
+    padding: 1.2rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    background: var(--bg-alt);
+}
 
-/* ---------- Tabs ---------- */
+/* ============================================================
+   PESTAÑAS PRINCIPALES
+   ============================================================ */
 .tabs {
     display: flex;
     justify-content: center;
@@ -58,7 +69,6 @@ body {
     padding: 1.2rem 1rem 0;
     flex-wrap: wrap;
 }
-
 .tab-button {
     background: transparent;
     color: var(--text-dim);
@@ -71,16 +81,16 @@ body {
     border-radius: var(--radius) var(--radius) 0 0;
     transition: all 0.2s ease;
 }
-
 .tab-button:hover { color: var(--text); background: var(--bg-alt); }
-
 .tab-button.active {
     color: var(--gold);
     border-bottom-color: var(--accent);
     background: var(--bg-alt);
 }
 
-/* ---------- Contenedor de paneles ---------- */
+/* ============================================================
+   CONTENEDOR DE PANELES
+   ============================================================ */
 .tab-container {
     flex: 1;
     max-width: 980px;
@@ -88,7 +98,6 @@ body {
     margin: 0 auto;
     padding: 2rem 1rem 3rem;
 }
-
 .tab-panel { display: none; animation: fadeIn 0.25s ease; }
 .tab-panel.active { display: block; }
 
@@ -97,13 +106,14 @@ body {
     to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------- Tipografía de contenido ---------- */
+/* ============================================================
+   TIPOGRAFÍA DE CONTENIDO
+   ============================================================ */
 .tab-panel h2 {
     font-size: clamp(1.4rem, 3vw, 2rem);
     color: var(--gold);
     margin-bottom: 1rem;
 }
-
 .tab-panel h3.section-title {
     margin: 2rem 0 0.8rem;
     color: var(--accent);
@@ -111,16 +121,22 @@ body {
     border-left: 4px solid var(--accent);
     padding-left: 0.6rem;
 }
-
+.section-subtitle {
+    margin: 1.2rem 0 0.5rem;
+    color: var(--accent);
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-left: 3px solid var(--accent);
+    padding-left: 0.5rem;
+}
 .lead { color: var(--text-dim); font-size: 1.05rem; margin-bottom: 1.5rem; }
-
 .note {
     color: var(--text-dim);
     font-size: 0.9rem;
     font-style: italic;
     margin-top: 0.8rem;
 }
-
 .placeholder {
     color: var(--accent);
     font-weight: 600;
@@ -128,14 +144,15 @@ body {
     margin-top: 0.6rem;
 }
 
-/* ---------- Tarjetas (Inicio) ---------- */
+/* ============================================================
+   TARJETAS GENÉRICAS (Inicio)
+   ============================================================ */
 .card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 1.2rem;
     margin-top: 1rem;
 }
-
 .card {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -143,36 +160,35 @@ body {
     padding: 1.4rem;
     transition: transform 0.15s ease, border-color 0.15s ease;
 }
-
 .card:hover { transform: translateY(-3px); border-color: var(--accent); }
-
 .card h3 { color: var(--gold); margin-bottom: 0.6rem; font-size: 1.05rem; }
 .card p { color: var(--text-dim); font-size: 0.95rem; }
 
-/* ---------- Lista de reglas ---------- */
+/* ============================================================
+   LISTA DE REGLAS
+   ============================================================ */
 .rules-list {
     padding-left: 1.4rem;
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
 }
-
 .rules-list li { color: var(--text-dim); }
 .rules-list li strong { color: var(--text); }
 
-/* ---------- Tabla de puntos ---------- */
+/* ============================================================
+   TABLAS DE PUNTUACIÓN
+   ============================================================ */
 .table-wrapper {
     overflow-x: auto;
     border-radius: var(--radius);
     border: 1px solid var(--border);
 }
-
 .score-table {
     width: 100%;
     border-collapse: collapse;
     background: var(--panel);
 }
-
 .score-table th,
 .score-table td {
     padding: 0.75rem 1rem;
@@ -180,7 +196,6 @@ body {
     border-bottom: 1px solid var(--border);
     font-size: 0.95rem;
 }
-
 .score-table thead th {
     background: var(--bg-alt);
     color: var(--gold);
@@ -188,25 +203,713 @@ body {
     font-size: 0.8rem;
     letter-spacing: 1px;
 }
-
 .score-table tbody tr:last-child td { border-bottom: none; }
 .score-table tbody tr:hover { background: var(--bg-alt); }
-
 .points-col, .score-table td:last-child { text-align: center; font-weight: 700; }
 .positive { color: var(--positive); }
 .negative { color: var(--negative); }
 
-/* ---------- Footer ---------- */
-.site-footer {
-    text-align: center;
-    padding: 1.2rem;
-    border-top: 1px solid var(--border);
+/* ============================================================
+   AUTENTICACIÓN
+   ============================================================ */
+.auth-container {
+    max-width: 400px;
+    margin: 0 auto;
+    background: var(--panel);
+    padding: 2rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+}
+.auth-form { margin-top: 1.5rem; }
+.input-group { margin-bottom: 1rem; text-align: left; }
+.input-group label {
+    display: block;
+    margin-bottom: 0.4rem;
     color: var(--text-dim);
-    font-size: 0.85rem;
-    background: var(--bg-alt);
+    font-size: 0.9rem;
+}
+.input-group input {
+    width: 100%;
+    padding: 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+}
+.input-group input:focus { outline: none; border-color: var(--accent); }
+.auth-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+.auth-message { margin-top: 1rem; font-size: 0.9rem; text-align: center; }
+
+/* ============================================================
+   BOTONES
+   ============================================================ */
+.btn-primary, .btn-secondary {
+    padding: 0.7rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: 0.2s;
+}
+.btn-primary { background: var(--accent); color: white; flex: 1; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); flex: 1; }
+.btn-secondary:hover { background: var(--bg-alt); }
+.btn-small { padding: 0.4rem 0.8rem; font-size: 0.8rem; flex: none; }
+
+/* Botones de acción de tarjetas Pokémon */
+.btn-kill {
+    margin-top: 1rem;
+    background: #4a1a1a;
+    color: #ff6b4a;
+    border: 1px solid #7a2a2a;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: 0.2s;
+    width: 100%;
+}
+.btn-kill:hover { background: var(--negative); color: white; }
+
+.btn-sacrifice {
+    margin-top: 0.5rem;
+    background: #3a1a4a;
+    color: #c084fc;
+    border: 1px solid #6a2a8a;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    width: 100%;
+}
+.btn-sacrifice:hover { background: #6a2a8a; color: white; }
+
+.btn-revive {
+    margin-top: 0.5rem;
+    background: #1a4a2a;
+    color: #4ade80;
+    border: 1px solid #2a7a4a;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: 0.2s;
+    width: 100%;
+}
+.btn-revive:hover { background: var(--positive); color: white; }
+
+.btn-danger {
+    background: #4a1a1a;
+    color: #f87171;
+    border: 1px solid #7a2a2a;
+    padding: 0.7rem 1.4rem;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.btn-danger:hover { background: var(--negative); color: white; }
+.btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-twitch {
+    display: inline-block;
+    background: #6441a5;
+    color: #fff;
+    padding: 0.45rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s;
+}
+.btn-twitch:hover { background: #7d5bbe; }
+.twitch-off {
+    display: inline-block;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    border: 1px dashed var(--border);
+    color: var(--text-dim);
+    font-size: 0.78rem;
 }
 
-/* ---------- Responsive ---------- */
+/* ============================================================
+   DASHBOARD / DROPZONE
+   ============================================================ */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.sav-upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 3rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    background: var(--panel);
+    transition: 0.2s;
+    margin: 2rem 0;
+}
+.sav-upload-zone:hover { border-color: var(--accent); background: var(--bg-alt); }
+.sav-upload-zone h3 { margin-bottom: 0.5rem; color: var(--gold); }
+.sav-upload-zone p { color: var(--text-dim); font-size: 0.95rem; }
+
+/* ============================================================
+   SUB-PESTAÑAS
+   ============================================================ */
+.sub-tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 1rem;
+}
+.sub-tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    padding: 0.7rem 1.2rem;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1rem;
+    border-bottom: 3px solid transparent;
+    transition: 0.2s;
+}
+.sub-tab-btn:hover { color: var(--text); background: var(--bg-alt); }
+.sub-tab-btn.active { color: var(--gold); border-bottom-color: var(--accent); }
+.sub-tab-content { display: none; }
+.sub-tab-content.active { display: block; }
+
+/* ============================================================
+   TARJETAS DE POKÉMON (Equipo / Caja / Muertos)
+   ============================================================ */
+.pokemon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.pokemon-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-align: center;
+    transition: 0.2s;
+}
+.pokemon-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+
+.card-fainted {
+    opacity: 0.6;
+    background: #2a1515;
+    border-color: #5a2020;
+}
+
+.pkm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+}
+.pkm-header strong { color: var(--gold); }
+.pkm-level { font-size: 0.8rem; background: var(--bg); padding: 2px 6px; border-radius: 4px; }
+.pkm-species { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 0.5rem; }
+.pkm-route { font-size: 0.8rem; color: #88ccff; margin-bottom: 0.5rem; }
+.pkm-status { font-size: 0.85rem; font-weight: bold; color: var(--positive); }
+.card-fainted .pkm-status { color: var(--negative); }
+
+/* Revivir solo aparece al hacer hover en la tarjeta */
+.pokemon-card .btn-revive {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+}
+.pokemon-card:hover .btn-revive {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ============================================================
+   TRACKER: TABLA DE RUTAS
+   ============================================================ */
+.route-list-header, .route-row {
+    display: grid;
+    grid-template-columns: 1.5fr 2.5fr 1.5fr 1.5fr; /* Ruta | Pokémon | Apodo | Estado */
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+    align-items: center;
+}
+.route-list-header {
+    font-weight: bold;
+    color: var(--gold);
+    background: var(--bg-alt);
+    border-radius: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.route-row:nth-child(even) { background: var(--panel); }
+.route-row:hover { background: var(--bg-alt); }
+
+.pkm-captured {
+    color: var(--gold);
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.pkm-captured::before {
+    content: "✔️";
+    font-size: 0.9rem;
+}
+
+/* Inputs / selects dentro de la tabla */
+.table-select, .lost-pokemon-select {
+    width: 100%;
+    padding: 0.5rem;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    outline: none;
+    transition: 0.2s;
+    cursor: pointer;
+}
+.table-select:focus, .lost-pokemon-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 5px rgba(255, 77, 46, 0.3);
+}
+.table-select option, .lost-pokemon-select option {
+    background: var(--bg-alt);
+    color: var(--text);
+}
+
+/* Selector de estado */
+.route-select {
+    width: 100%;
+    padding: 0.4rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.route-select.status-missed    { background: var(--bg);    color: var(--text-dim); }
+.route-select.status-alive     { background: #1a4a2a; color: #4ade80; border-color: #2a7a4a; }
+.route-select.status-fainted   { background: #4a1a1a; color: #f87171; border-color: #7a2a2a; }
+.route-select.status-fled      { background: #4a351a; color: #ffcb05; border-color: #7a5a2a; }
+.route-select.status-cancelled { background: #2a2a35; color: #8a8a9e; border-color: #4a4a5e; }
+
+/* ============================================================
+   RULETA Y ZONA DE PELIGRO
+   ============================================================ */
+.roulette-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+.roulette-wheel-container {
+    position: relative;
+    width: 420px;
+    height: 420px;
+    margin: 1.5rem auto;
+    max-width: 100%;
+}
+.roulette-pointer {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 22px solid var(--accent);
+    z-index: 2;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+#btn-spin:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.danger-zone {
+    border: 1px dashed var(--negative);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    background: rgba(248, 113, 113, 0.05);
+    text-align: center;
+}
+
+/* ============================================================
+   RANKING
+   ============================================================ */
+.ranking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+}
+.ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.rank-card {
+    display: grid;
+    grid-template-columns: 70px 1.7fr 1fr 1.2fr 1.7fr 1.2fr;
+    align-items: center;
+    gap: 1rem;
+    background: linear-gradient(90deg, var(--panel) 0%, var(--bg-alt) 100%);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.2rem;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.rank-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+.rank-card.rank-1 { border-left-color: #ffcb05; box-shadow: 0 0 18px rgba(255, 203, 5, 0.15); }
+.rank-card.rank-2 { border-left-color: #c0c0d0; }
+.rank-card.rank-3 { border-left-color: #cd7f32; }
+
+.rank-pos {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text-dim);
+    text-align: center;
+}
+.rank-card.rank-1 .rank-pos { color: #ffcb05; }
+.rank-card.rank-2 .rank-pos { color: #d0d0e0; }
+.rank-card.rank-3 .rank-pos { color: #e09040; }
+
+.rank-player {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+}
+.rank-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+    flex-shrink: 0;
+}
+.rank-info { min-width: 0; }
+.rank-name-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 1.02rem;
+}
+.rank-flag {
+    width: 22px;
+    height: auto;
+    border-radius: 2px;
+}
+.rank-sub {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 0.15rem;
+}
+
+.rank-points-box { text-align: center; }
+.rank-points {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--gold);
+    line-height: 1.1;
+}
+.rank-points-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+}
+
+.rank-status-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.28rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.pill-alive { background: rgba(74, 222, 128, 0.12); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
+.pill-dead  { background: rgba(248, 113, 113, 0.12); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); }
+
+/* Caja de jefes con micro-pestañas */
+.rank-gyms-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.gym-tabs {
+    display: flex;
+    gap: 0.25rem;
+    background: var(--bg);
+    padding: 0.2rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+.gym-tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.32rem 0.3rem;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+    transition: 0.15s;
+}
+.gym-tab:hover { color: var(--text); }
+.gym-tab.active { background: var(--accent); color: #fff; }
+.gym-tab-count { font-size: 0.62rem; opacity: 0.85; }
+
+.gym-tab-panel { display: none; }
+.gym-tab-panel.active { display: block; }
+.gym-tab-panel .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.28rem;
+    align-items: center;
+}
+
+.gym-pip {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+}
+.gym-pip.done {
+    background: #4a4a5e;
+    border-color: #6a6a80;
+    color: #e0e0f0;
+}
+.gym-pip.done.flawless {
+    background: var(--gold);
+    border-color: #fff3b0;
+    color: #1a1a2e;
+    font-weight: 900;
+    box-shadow: 0 0 10px rgba(255, 203, 5, 0.65);
+}
+
+.liga-row {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.liga-row + .liga-row { margin-top: 0.35rem; }
+.liga-tag {
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 18px;
+}
+
+.rank-twitch-box { text-align: right; }
+
+/* ---------- Scroll suave y margen para anclas ---------- */
+html { scroll-behavior: smooth; }
+
+.section-title,
+#reglas h2 {
+    scroll-margin-top: 1.2rem;
+}
+
+/* ---------- Layout de reglas con índice lateral ---------- */
+.rules-layout {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.rules-index {
+    position: sticky;
+    top: 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+}
+
+.rules-index h3 {
+    font-size: 0.9rem;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+}
+
+.rules-index ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.rules-index a {
+    display: block;
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.88rem;
+    padding: 0.3rem 0.4rem;
+    border-radius: 6px;
+    transition: 0.15s;
+}
+
+.rules-index a:hover {
+    color: var(--text);
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent);
+    padding-left: 0.55rem;
+}
+
+/* ---------- Tabla de evoluciones ---------- */
+.evo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.evo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.9rem;
+    transition: 0.15s;
+}
+
+.evo-item:hover {
+    border-color: var(--accent);
+}
+
+.evo-from,
+.evo-to {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--text);
+    text-align: center;
+    flex: 1;
+}
+
+.evo-to {
+    color: var(--gold);
+}
+
+.evo-method {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 68px;
+}
+
+.evo-arrow {
+    font-size: 1.1rem;
+    color: var(--accent);
+    line-height: 1;
+}
+
+.evo-condition {
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 0.15rem;
+    white-space: nowrap;
+}
+
+/* ---------- Responsive reglas ---------- */
+@media (max-width: 800px) {
+    .rules-layout {
+        grid-template-columns: 1fr;
+    }
+    .rules-index {
+        position: static;
+    }
+    .rules-index ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 0.25rem;
+    }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+    .rank-card {
+        grid-template-columns: 50px 1fr 1fr;
+        grid-template-areas:
+            "pos player points"
+            "pos status gyms"
+            "pos twitch twitch";
+        gap: 0.6rem 1rem;
+    }
+    .rank-pos { grid-area: pos; }
+    .rank-player { grid-area: player; }
+    .rank-points-box { grid-area: points; }
+    .rank-status-box { grid-area: status; }
+    .rank-gyms-box { grid-area: gyms; }
+    .rank-twitch-box { grid-area: twitch; text-align: left; }
+}
+
+@media (max-width: 520px) {
+    .roulette-wheel-container {
+        width: 300px;
+        height: 300px;
+    }
+}
+
 @media (max-width: 480px) {
     .tab-button { padding: 0.5rem 1rem; font-size: 0.9rem; }
     .score-table th, .score-table td { padding: 0.6rem 0.7rem; }

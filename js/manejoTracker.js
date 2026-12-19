@@ -1,0 +1,286 @@
+//
+async function loadMyPokemon() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return;
+
+    const playerId = session.user.id;
+
+    const { data: mons, error } = await supabaseClient
+        .from('encounters')
+        .select('*')
+        .eq('player_id', playerId);
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    const realMons = mons.filter(m => m.species && m.species !== 'Desconocido' && m.species !== '???');
+
+    const party = realMons.filter(m => m.is_party && ['alive', 'gift', 'traded'].includes(m.status));
+    const boxes = realMons.filter(m => !m.is_party && ['alive', 'gift', 'traded'].includes(m.status));
+    const dead = realMons.filter(m => ['fainted', 'sacrificed'].includes(m.status));
+
+    document.getElementById('party-grid').innerHTML =
+        party.map(createPokemonCardHTML).join('') || '<p class="lead">No tienes Pokémon en el equipo.</p>';
+    document.getElementById('box-grid').innerHTML =
+        boxes.map(createPokemonCardHTML).join('') || '<p class="lead">Caja vacía.</p>';
+    document.getElementById('dead-grid').innerHTML =
+        dead.map(createPokemonCardHTML).join('') || '<p class="lead">Sin bajas por ahora. ¡Bien hecho!</p>';
+
+    const routeContainer = document.getElementById('route-list-container');
+    routeContainer.innerHTML = '';
+
+    KANTO_ROUTES.forEach(route => {
+        const encounter = mons.find(m => m.route_id === route.id);
+        const esCapturadoReal = encounter && encounter.species && encounter.species !== 'Desconocido' && encounter.species !== '???';
+
+        let currentStatus = encounter ? encounter.status : 'missed';
+        if (esCapturadoReal && ['fainted', 'sacrificed'].includes(currentStatus)) {
+            currentStatus = 'alive'; // La ruta sigue siendo "Capturado"
+        }
+        const statusClass = `status-${currentStatus}`;
+
+        // 1. Columna Pokémon
+        let pokemonColumnHTML = '-';
+
+        if (currentStatus === 'fled' || currentStatus === 'fainted') {
+            pokemonColumnHTML = `
+                <input type="text" list="pokemon-list-global" class="table-select"
+                       placeholder="¿Qué Pokémon se perdió?"
+                       value="${encounter?.lost_pokemon || ''}"
+                       onchange="updateLostPokemon('${encounter ? encounter.id : ''}', ${route.id}, this.value)">
+            `;
+        } else if (currentStatus === 'alive' && encounter && encounter.pid === 0) {
+            pokemonColumnHTML = `
+                <input type="text" list="pokemon-list-global" class="table-select"
+                       placeholder="¿Qué Pokémon recibió?"
+                       value="${encounter?.species !== 'Desconocido' ? encounter.species : ''}"
+                       onchange="updateManualCapture('${encounter.id}', this.value)">
+            `;
+        } else if (currentStatus !== 'cancelled' && encounter && encounter.species && encounter.species !== 'Desconocido') {
+            const deadMark = ['fainted', 'sacrificed'].includes(encounter.status) ? '☠️' : '';
+            pokemonColumnHTML = `<span class="pkm-captured">${encounter.species}${deadMark}</span>`;
+        }
+
+        // 2. Columna Apodo
+        let nicknameColumnHTML = '-';
+
+        if (currentStatus === 'alive' && encounter && encounter.pid === 0) {
+            nicknameColumnHTML = `
+                <input type="text" class="table-select"
+                       placeholder="Escribe apodo..."
+                       value="${encounter?.nickname || ''}"
+                       onchange="updateNickname('${encounter.id}', this.value)">
+            `;
+        } else if (!['fled', 'fainted', 'cancelled'].includes(currentStatus) && encounter && encounter.nickname) {
+            nicknameColumnHTML = encounter.nickname;
+        }
+
+        // 3. Columna Estado
+        const statusSelect = `
+            <select class="route-select ${statusClass}" onchange="updateRouteStatus(${route.id}, this.value, '${encounter ? encounter.id : ''}')">
+                <option value="missed" ${currentStatus === 'missed' ? 'selected' : ''}>Pendiente</option>
+                <option value="alive" ${currentStatus === 'alive' ? 'selected' : ''}>Capturado</option>
+                <option value="fainted" ${currentStatus === 'fainted' ? 'selected' : ''}>Muerto</option>
+                <option value="fled" ${currentStatus === 'fled' ? 'selected' : ''}>Se escapó</option>
+                <option value="cancelled" ${currentStatus === 'cancelled' ? 'selected' : ''}>Anulado (Ruleta)</option>
+            </select>
+        `;
+
+        routeContainer.innerHTML += `
+            <div class="route-row" id="route-row-${route.id}">
+                <span><strong>${route.name}</strong></span>
+                <span>${pokemonColumnHTML}</span>
+                <span>${nicknameColumnHTML}</span>
+                <span>${statusSelect}</span>
+            </div>
+        `;
+    });
+
+    await recalcularPuntos(playerId);
+    await loadBossesAndRoulette(playerId);
+}
+
+function createPokemonCardHTML(pkm) {
+    const isDead = ['fainted', 'sacrificed'].includes(pkm.status);
+    const isSacrificed = pkm.status === 'sacrificed';
+    const statusClass = isDead ? 'card-fainted' : '';
+    const statusText = isSacrificed ? 'Sacrificado' : (isDead ? 'Debilitado' : 'Vivo');
+    const routeName = getRouteName(pkm.route_id);
+
+    const actionButton = isDead
+        ? `<button class="btn-revive" onclick="revivirPokemon('${pkm.id}')">Revivir Pokémon</button>`
+        : `
+          <button class="btn-kill" onclick="marcarMuerto(${pkm.id})">Marcar como Debilitado</button>
+          <button class="btn-sacrifice" onclick="marcarSacrificado(${pkm.id})">🎲 Sacrificar (Ruleta)</button>
+        `;
+
+    return `
+        <div class="pokemon-card ${statusClass}" id="card-${pkm.id}">
+            <div class="pkm-header">
+                <strong>${pkm.nickname}</strong>
+                <span class="pkm-level">Nv. ${pkm.level}</span>
+            </div>
+            <p class="pkm-species">${pkm.species}</p>
+            <p class="pkm-route">${routeName}</p>
+            <p class="pkm-status">${statusText}</p>
+            ${actionButton}
+        </div>
+    `;
+}
+
+window.marcarMuerto = async function (encounterId) {
+    if (!confirm("¿Estás seguro de que este Pokémon ha muerto? Esta acción no se puede deshacer.")) return;
+    await supabaseClient.from('encounters').update({ status: 'fainted' }).eq('id', encounterId);
+    await loadMyPokemon();
+};
+
+window.marcarSacrificado = async function (encounterId) {
+    if (!confirm("¿Sacrificar este Pokémon por la ruleta? No restará puntos.")) return;
+    await supabaseClient.from('encounters').update({ status: 'sacrificed' }).eq('id', encounterId);
+    await loadMyPokemon();
+};
+
+window.revivirPokemon = async function (encounterId) {
+    if (!confirm("¿Seguro que quieres revivir a este Pokémon? (Quitará la penalización)")) return;
+    await supabaseClient.from('encounters').update({ status: 'alive' }).eq('id', encounterId);
+    await loadMyPokemon();
+};
+
+window.updateRouteStatus = async function (routeId, newStatus, encounterId) {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return;
+
+    // Si existe un registro, lo verificamos si es una captura real confirmada por el .sav
+    if (encounterId) {
+        const { data: current } = await supabaseClient
+            .from('encounters')
+            .select('pid')
+            .eq('id', encounterId)
+            .single();
+
+        const esCapturadoReal = current && current.pid && current.pid > 0;
+
+        if (esCapturadoReal && newStatus !== 'alive') {
+            alert("Este Pokémon ya fue capturado (confirmado por tu .sav). Para marcarlo como debilitado o sacrificado usa el botón en su tarjeta. Para anular una ruta, hazlo antes de capturar.");
+            await loadMyPokemon(); // Revertir visualmente
+            return;
+        }
+    }
+
+    if (newStatus === 'missed') {
+        if (encounterId) await supabaseClient.from('encounters').delete().eq('id', encounterId);
+    } else if (encounterId) {
+        await supabaseClient.from('encounters').update({ status: newStatus }).eq('id', encounterId);
+    } else {
+        await supabaseClient.from('encounters').insert({
+            player_id: session.user.id,
+            route_id: routeId,
+            status: newStatus,
+            species: 'Desconocido',
+            nickname: '???',
+            level: 5,
+            pid: 0,
+            is_party: false
+        });
+    }
+    await loadMyPokemon();
+};
+
+window.updateLostPokemon = async function (encounterId, routeId, pokemonName) {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return;
+
+    if (encounterId) {
+        await supabaseClient.from('encounters').update({ lost_pokemon: pokemonName }).eq('id', encounterId);
+    } else {
+        await supabaseClient.from('encounters').insert({
+            player_id: session.user.id,
+            route_id: routeId,
+            status: 'fled',
+            species: 'Desconocido',
+            nickname: null,
+            level: 5,
+            pid: 0,
+            lost_pokemon: pokemonName
+        });
+    }
+    await loadMyPokemon();
+};
+
+window.updateNickname = async function (encounterId, nickname) {
+    const finalNickname = nickname.trim() === '' ? null : nickname;
+    await supabaseClient.from('encounters').update({ nickname: finalNickname }).eq('id', encounterId);
+    await loadMyPokemon();
+};
+
+window.updateManualCapture = async function (encounterId, pokemonName) {
+    if (!pokemonName) return;
+    await supabaseClient.from('encounters').update({ species: pokemonName }).eq('id', encounterId);
+    await loadMyPokemon();
+};
+
+window.declararDerrota = async function () {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return;
+
+    const playerId = session.user.id;
+
+    // 1. Verificación: solo se permite si no quedan Pokémon vivos
+    const { data: encounters } = await supabaseClient
+        .from('encounters')
+        .select('status, species, pid')
+        .eq('player_id', playerId);
+
+    const esFantasma = (e) =>
+        e.pid === 0 && (!e.species || e.species === 'Desconocido' || e.species === '???');
+
+    const vivos = (encounters || []).filter(e =>
+        !esFantasma(e) && ['alive', 'gift', 'traded'].includes(e.status)
+    );
+
+    if (vivos.length > 0) {
+        alert(`Aún tienes ${vivos.length} Pokémon vivos. No puedes declarar derrota hasta perder toda la run.`);
+        return;
+    }
+
+    // 2. Confirmación fuerte
+    const confirmacion = prompt(
+        'Esto BORRARÁ todo tu progreso (capturas, jefes y giros).\n' +
+        'Se registrará la derrota y empezarás de cero con −5 puntos.\n\n' +
+        'Escribe PERDER para confirmar:'
+    );
+    if (confirmacion !== 'PERDER') {
+        alert('Cancelado.');
+        return;
+    }
+
+    // 3. Calcular resumen para el registro
+    const finalPoints = await calcularPuntosJugador(playerId);
+
+    const { data: bosses } = await supabaseClient
+        .from('boss_progress').select('boss_id').eq('player_id', playerId);
+
+    const capturas = (encounters || []).filter(e => !esFantasma(e) && e.pid > 0).length;
+    const muertes = (encounters || []).filter(e => e.status === 'fainted' && !esFantasma(e)).length;
+    const jefes = (bosses || []).length;
+
+    // 4. Registrar derrota
+    await supabaseClient.from('run_history').insert({
+        player_id: playerId,
+        final_points: finalPoints,
+        captures: capturas,
+        deaths: muertes,
+        bosses: jefes
+    });
+
+    // 5. Borrar el progreso actual
+    await supabaseClient.from('encounters').delete().eq('player_id', playerId);
+    await supabaseClient.from('boss_progress').delete().eq('player_id', playerId);
+    await supabaseClient.from('roulette_spins').delete().eq('player_id', playerId);
+
+    alert('Derrota registrada. Empiezas de cero con −5 puntos. Sube el .sav de tu nueva partida cuando estés listo.');
+
+    await loadMyPokemon();
+};
