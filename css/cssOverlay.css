@@ -167,6 +167,8 @@ html, body {
     box-shadow: 0 0 10px rgba(255, 203, 5, 0.7);
 }
 
+.stat.points { background: rgba(255, 203, 5, 0.15); color: #ffcb05; border: 1px solid rgba(255, 203, 5, 0.45); }
+
 /* ===== FASE 3: MARCA DE AGUA ===== */
 .watermark {
     font-size: 1.6rem;

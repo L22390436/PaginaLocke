@@ -89,6 +89,7 @@ function renderPlayer() {
                 <div class="player-name">${name} ${flag}</div>
                 <div class="player-rank">#${playerRank}<span class="rank-total"> / ${totalPlayers}</span></div>
                 <div class="player-stats">
+                    <div class="stat points"><span>Puntos</span><span class="stat-value">${playerData.points ?? 0}</span></div>
                     <div class="stat alive"><span>Vivos</span><span class="stat-value">${playerData.alive_count}</span></div>
                     <div class="stat dead"><span>Muertos</span><span class="stat-value">${playerData.dead_count}</span></div>
                 </div>

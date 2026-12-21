@@ -163,7 +163,7 @@ function startRankingAutoRefresh() {
         if (panel && panel.classList.contains('active')) {
             loadRanking();
         }
-    }, 20000);
+    }, 5000); // antes 20000
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -172,6 +172,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const btn = document.getElementById('btn-refresh-ranking');
     if (btn) btn.addEventListener('click', loadRanking);
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+        const panel = document.getElementById('ranking');
+        if (panel && panel.classList.contains('active')) {
+            loadRanking();
+        }
+    }
 });
 
 document.addEventListener('click', (e) => {
