@@ -12,7 +12,7 @@ fileInput.addEventListener('change', async (e) => {
     fileStatus.style.color = "var(--gold)";
 
     try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
+        const {data: {session}} = await supabaseClient.auth.getSession();
         if (!session) throw new Error("No hay sesión activa.");
         const playerId = session.user.id;
 
@@ -28,18 +28,18 @@ fileInput.addEventListener('change', async (e) => {
 
         // Empaquetamos conservando si este viene del equipo o de la caja
         const allMons = [
-            ...partyMons.map(p => ({ pkm: p, isParty: true })),
-            ...boxMons.map(p => ({ pkm: p, isParty: false }))
+            ...partyMons.map(p => ({pkm: p, isParty: true})),
+            ...boxMons.map(p => ({pkm: p, isParty: false}))
         ];
 
         if (allMons.length === 0) throw new Error("No se encontraron Pokémon en esta partida.");
 
-        const { data: currentEncounters } = await supabaseClient
+        const {data: currentEncounters} = await supabaseClient
             .from('encounters')
             .select('*')
             .eq('player_id', playerId);
 
-        const { data: extraSpins } = await supabaseClient
+        const {data: extraSpins} = await supabaseClient
             .from('roulette_spins')
             .select('id')
             .eq('player_id', playerId)
@@ -119,13 +119,19 @@ fileInput.addEventListener('change', async (e) => {
             // --- CASO 3: Buscar hueco libre ---
             let targetRouteId = null;
 
-            // Prioridad 1: Ruta base
-            const baseOcupada = encountersList.find(e => e.route_id === baseRouteId);
-            if (!baseOcupada) {
-                targetRouteId = baseRouteId;
+            // ¿La ruta base existe como ruta visible en KANTO_ROUTES?
+            const baseEsVisible = typeof KANTO_ROUTES !== 'undefined' &&
+                KANTO_ROUTES.some(r => r.id === baseRouteId);
+
+            // Prioridad 1: Ruta Base (solo si es una ruta visible/normal)
+            if (baseEsVisible) {
+                const baseOcupada = encountersList.find(e => e.route_id === baseRouteId);
+                if (!baseOcupada) {
+                    targetRouteId = baseRouteId;
+                }
             }
 
-            // Prioridad 2: Huecos especiales
+            // Prioridad 2: Huecos especiales (estáticos, regalos, fósiles, casino, eventos)
             if (!targetRouteId && SPECIAL_ROUTE_MAP[baseRouteId]) {
                 for (const rutaId of SPECIAL_ROUTE_MAP[baseRouteId]) {
                     const ocupada = encountersList.find(e => e.route_id === rutaId);
@@ -167,7 +173,7 @@ fileInput.addEventListener('change', async (e) => {
                     is_party: isParty
                 };
 
-                const { error } = await supabaseClient.from('encounters').insert(pokemonData);
+                const {error} = await supabaseClient.from('encounters').insert(pokemonData);
                 if (!error) {
                     insertados++;
                     encountersList.push(pokemonData);
