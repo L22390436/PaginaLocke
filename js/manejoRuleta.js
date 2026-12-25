@@ -45,6 +45,15 @@ const WHEEL_SECTORS = [
 
 let currentBossProgress = [];
 let currentSpins = [];
+let lastWipeAt = 0;
+
+// Solo cuentan los giros posteriores a la última derrota
+function availableSpins() {
+    const gyms = currentBossProgress.filter(b => b.is_gym).length;
+    const used = currentSpins.filter(s =>
+        s.prize_key !== 'spin_again' && new Date(s.created_at) > lastWipeAt).length;
+    return Math.max(0, gyms - used);
+}
 let wheelRotation = 0;
 let isSpinning = false;
 
@@ -181,6 +190,11 @@ async function loadBossesAndRoulette(playerId) {
     currentBossProgress = bosses || [];
     currentSpins = spins || [];
 
+    const { data: wipes } = await supabaseClient
+        .from('run_history').select('wiped_at').eq('player_id', playerId)
+        .order('wiped_at', { ascending: false }).limit(1);
+    lastWipeAt = wipes?.length ? new Date(wipes[0].wiped_at) : 0;
+
     const renderBossRow = (boss) => {
         const prog = currentBossProgress.find(b => b.boss_id === boss.id);
         const defeated = !!prog;
@@ -223,9 +237,7 @@ async function loadBossesAndRoulette(playerId) {
         ${liga2.map(renderBossRow).join('')}
     `;
 
-    const gymsDefeated = currentBossProgress.filter(b => b.is_gym).length;
-    const consumedSpins = currentSpins.filter(s => s.prize_key !== 'spin_again').length;
-    const available = Math.max(0, gymsDefeated - consumedSpins);
+    const available = availableSpins();
 
     spinsEl.textContent = available;
     btnSpin.disabled = available <= 0 || isSpinning;
@@ -298,15 +310,6 @@ window.toggleBossFlawless = async function (bossId, isFlawless) {
 
 // ---------- Girar ----------
 async function finishSpin(prize) {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) return;
-
-    await supabaseClient.from('roulette_spins').insert({
-        player_id: session.user.id,
-        prize_key: prize.key,
-        prize_name: prize.name
-    });
-
     const spinResult = document.getElementById('spin-result');
     if (spinResult) {
         spinResult.textContent = `¡Resultado: ${prize.name}!`;
@@ -322,15 +325,7 @@ async function finishSpin(prize) {
 }
 
 async function spinRoulette() {
-    if (isSpinning) return;
-
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) return;
-
-    const gymsDefeated = currentBossProgress.filter(b => b.is_gym).length;
-    const consumedSpins = currentSpins.filter(s => s.prize_key !== 'spin_again').length;
-    const available = Math.max(0, gymsDefeated - consumedSpins);
-    if (available <= 0) return;
+    if (isSpinning || availableSpins() <= 0) return;
 
     isSpinning = true;
     const btnSpin = document.getElementById('btn-spin');
@@ -338,11 +333,19 @@ async function spinRoulette() {
     if (btnSpin) { btnSpin.disabled = true; btnSpin.textContent = 'Girando...'; }
     if (spinResult) spinResult.textContent = '';
 
-    // Elegir sector al azar (uniforme, porque todos son iguales)
+    // Supabase sortea y guarda el premio ANTES de animar
+    const { data: selectedIndex, error } = await supabaseClient.rpc('girar_ruleta');
+    if (error) {
+        console.error(error);
+        isSpinning = false;
+        if (btnSpin) btnSpin.textContent = 'Girar Ruleta';
+        if (spinResult) spinResult.textContent = 'No se pudo girar. Recarga la página y revisa tu historial.';
+        await loadMyPokemon();
+        return;
+    }
+
     const sectorCount = WHEEL_SECTORS.length;
-    const selectedIndex = Math.floor(Math.random() * sectorCount);
-    const selectedKey = WHEEL_SECTORS[selectedIndex];
-    const selectedPrize = ROULETTE_PRIZES[selectedKey];
+    const selectedPrize = ROULETTE_PRIZES[WHEEL_SECTORS[selectedIndex]];
 
     // Ángulo central del sector elegido
     const slice = (2 * Math.PI) / sectorCount;

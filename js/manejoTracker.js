@@ -117,7 +117,8 @@ function createPokemonCardHTML(pkm) {
         `;
 
     return `
-        <div class="pokemon-card ${statusClass}" id="card-${pkm.id}">
+        <div class="pokemon-card ${statusClass}" id="card-${pkm.id}" tabindex="0">
+            <img class="sprite" data-species="${pkm.species}" alt="" width="96" height="96">
             <div class="pkm-header">
                 <strong>${pkm.nickname}</strong>
                 <span class="pkm-level">Nv. ${pkm.level}</span>
@@ -278,7 +279,6 @@ window.declararDerrota = async function () {
     // 5. Borrar el progreso actual
     await supabaseClient.from('encounters').delete().eq('player_id', playerId);
     await supabaseClient.from('boss_progress').delete().eq('player_id', playerId);
-    await supabaseClient.from('roulette_spins').delete().eq('player_id', playerId);
 
     alert('Derrota registrada. Empiezas de cero con −5 puntos. Sube el .sav de tu nueva partida cuando estés listo.');
 

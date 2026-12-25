@@ -1,14 +1,64 @@
-// Manejo del raking
+// Manejo del ranking
 let rankingInterval = null;
-const rankingTabState = {}; // { playerId: 'gyms' | 'liga' }
+let rankingRows = [];
+let rankingSort = 'rank';
+let liveUsers = new Set();
+let lastLiveCheck = 0;
+
+const twitchUser = url => twitchLink(url)?.split('/').pop().toLowerCase();
+
+// Pregunta quién está en directo, como máximo una vez por minuto
+async function refreshLive() {
+    if (Date.now() - lastLiveCheck < 60000) return;
+    const logins = rankingRows.map(r => twitchUser(r.twitch_url)).filter(Boolean);
+    if (!logins.length) return;
+    lastLiveCheck = Date.now();
+
+    const { data, error } = await supabaseClient.functions.invoke('twitch-live', { body: { logins } });
+    if (error) return console.warn('No se pudo consultar Twitch:', error);
+    liveUsers = new Set(data.live);
+    renderRanking();
+}
+
+const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, ch =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+// Acepta "usuario", "@usuario", "twitch.tv/usuario" o la URL completa
+function twitchLink(value) {
+    const user = String(value || '').trim()
+        .replace(/^(https?:\/\/)?((www|m)\.)?twitch\.tv\//i, '')
+        .replace(/^@/, '')
+        .split(/[/?#]/)[0];
+    return /^\w{2,25}$/.test(user) ? `https://www.twitch.tv/${user}` : null;
+}
+
+const list_ = v => Array.isArray(v) ? v : [];
+
+function pips(names, done, flawless, firstId) {
+    return names.map((name, i) => {
+        const isDone = list_(done).includes(firstId + i);
+        const isFlawless = list_(flawless).includes(firstId + i);
+        const cls = isDone ? (isFlawless ? 'done flawless' : 'done') : '';
+        const state = isDone ? (isFlawless ? ' · sin muertes' : '') : ' · pendiente';
+        return `<span class="gym-pip ${cls}" title="${name}${state}">${i + 1}</span>`;
+    }).join('');
+}
+
+const GYMS = Array.from({ length: 8 }, (_, i) => `Gimnasio ${i + 1}`);
+const E4 = ['Lorelei', 'Bruno', 'Agatha', 'Lance', 'Campeón'];
+
+const SORTS = {
+    rank:  (a, b) => a.pos - b.pos,
+    alive: (a, b) => b.alive_count - a.alive_count || a.pos - b.pos,
+    dead:  (a, b) => a.dead_count - b.dead_count || a.pos - b.pos,
+    gyms:  (a, b) => list_(b.gyms_done).length - list_(a.gyms_done).length || a.pos - b.pos
+};
 
 async function loadRanking() {
     const list = document.getElementById('ranking-list');
     if (!list) return;
 
-    const { data, error } = await supabaseClient
-        .from('ranking_view')
-        .select('*');
+    const { data, error } = await supabaseClient.from('ranking_view').select('*');
 
     if (error) {
         console.error("Error al cargar ranking:", error);
@@ -17,141 +67,64 @@ async function loadRanking() {
     }
 
     // Orden + desempate
-    const rows = (data || []).slice().sort((a, b) => {
-        if (b.points !== a.points) return b.points - a.points;
-        if (b.alive_count !== a.alive_count) return b.alive_count - a.alive_count;
-        if (a.dead_count !== b.dead_count) return a.dead_count - b.dead_count;
-        if (b.bosses_count !== a.bosses_count) return b.bosses_count - a.bosses_count;
-        return (a.username || '').localeCompare(b.username || '');
-    });
+    rankingRows = (data || []).slice().sort((a, b) =>
+        b.points - a.points ||
+        b.alive_count - a.alive_count ||
+        a.dead_count - b.dead_count ||
+        b.bosses_count - a.bosses_count ||
+        (a.username || '').localeCompare(b.username || '')
+    ).map((r, i) => ({ ...r, pos: i + 1 }));
 
-    if (rows.length === 0) {
+    renderRanking();
+    refreshLive();
+}
+
+function renderRanking() {
+    const list = document.getElementById('ranking-list');
+    if (rankingRows.length === 0) {
         list.innerHTML = '<p class="lead">Aún no hay participantes registrados.</p>';
         return;
     }
 
-    // Guardar qué pestaña estaba activa en cada tarjeta (para no resetearla en el auto-refresco)
-    list.querySelectorAll('.rank-card').forEach(card => {
-        const pid = card.dataset.playerId;
-        const activeTab = card.querySelector('.gym-tab.active')?.dataset.gymTab;
-        if (pid && activeTab) rankingTabState[pid] = activeTab;
-    });
+    const head = `<div class="sb-row sb-head"><span>#</span><span>Jugador</span><span>Puntos</span>
+        <span>Vivos / Muertos</span><span>Gimnasios</span><span>Liga · 2 vueltas</span><span></span></div>`;
 
-    list.innerHTML = rows.map((r, idx) => {
-        const pos = idx + 1;
-        const rankClass = pos <= 3 ? `rank-${pos}` : '';
-        const displayName = r.username || 'Entrenador';
-        const avatar = r.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=1b1b2e&color=ffcb05&bold=true`;
-        const flagHtml = r.country_code
+    list.innerHTML = head + rankingRows.slice().sort(SORTS[rankingSort]).map(r => {
+        const name = r.username || 'Entrenador';
+        const avatar = r.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1b1b2e&color=ffcb05&bold=true`;
+        const flag = /^[a-z]{2}$/i.test(r.country_code || '')
             ? `<img class="rank-flag" src="https://flagcdn.com/w40/${r.country_code.toLowerCase()}.png" alt="${r.country_code}">`
             : '';
-
-        // Gimnasios 1..8
-        const gymsDone = Array.isArray(r.gyms_done) ? r.gyms_done : [];
-        const gymsFlawless = Array.isArray(r.gyms_flawless) ? r.gyms_flawless : [];
-
-        const gymPips = Array.from({ length: 8 }, (_, i) => {
-            const gymId = i + 1;
-            const done = gymsDone.includes(gymId);
-            const flawless = gymsFlawless.includes(gymId);
-            const cls = done ? (flawless ? 'done flawless' : 'done') : '';
-            const title = done
-                ? `Gimnasio ${gymId}${flawless ? ' · sin muertes' : ''}`
-                : `Gimnasio ${gymId} · pendiente`;
-            return `<span class="gym-pip ${cls}" title="${title}">${gymId}</span>`;
-        }).join('');
-
-        // --- Liga (Alto Mando + Campeón, 2 vueltas) ---
-        const E4_MEMBERS = ['Lorelei', 'Bruno', 'Agatha', 'Lance', 'Campeón'];
-
-        const renderE4Row = (doneArr, flawlessArr, baseId) => {
-            return Array.from({ length: 5 }, (_, i) => {
-                const bossId = baseId + i;
-                const done = doneArr.includes(bossId);
-                const flawless = flawlessArr.includes(bossId);
-                const cls = done ? (flawless ? 'done flawless' : 'done') : '';
-                const title = done
-                    ? `${E4_MEMBERS[i]}${flawless ? ' · sin muertes' : ''}`
-                    : `${E4_MEMBERS[i]} · pendiente`;
-                return `<span class="gym-pip ${cls}" title="${title}">${i + 1}</span>`;
-            }).join('');
-        };
-
-        const e4Done = Array.isArray(r.e4_done) ? r.e4_done : [];
-        const e4Flawless = Array.isArray(r.e4_flawless) ? r.e4_flawless : [];
-        const e4RematchDone = Array.isArray(r.e4_rematch_done) ? r.e4_rematch_done : [];
-        const e4RematchFlawless = Array.isArray(r.e4_rematch_flawless) ? r.e4_rematch_flawless : [];
-
-        const e4Row1 = renderE4Row(e4Done, e4Flawless, 9);
-        const e4Row2 = renderE4Row(e4RematchDone, e4RematchFlawless, 14);
-        const e4Total = e4Done.length + e4RematchDone.length;
-
-        const activeTab = rankingTabState[r.id] || 'gyms';
-
-        const twitchHtml = r.twitch_url
-            ? `<a class="btn-twitch" href="${r.twitch_url}" target="_blank" rel="noopener">Twitch</a>`
-            : `<span class="twitch-off">Sin canal</span>`;
+        const total = r.alive_count + r.dead_count;
+        const alivePct = total ? Math.round(r.alive_count * 100 / total) : 0;
+        const link = twitchLink(r.twitch_url);
+        const live = liveUsers.has(twitchUser(r.twitch_url));
+        const twitch = link
+            ? `<a class="sb-twitch" href="${link}" target="_blank" rel="noopener" aria-label="Twitch de ${escapeHtml(name)}">Twitch</a>`
+            : `<span class="sb-off" title="Sin canal">—</span>`;
 
         return `
-            <div class="rank-card ${rankClass}" data-player-id="${r.id}">
-                <div class="rank-pos">#${pos}</div>
-
-                <div class="rank-player">
-                    <img class="rank-avatar" src="${avatar}" alt="${displayName}">
-                    <div class="rank-info">
-                        <div class="rank-name-row">
-                            <span>${displayName}</span>
-                            ${flagHtml}
-                        </div>
-                        <div class="rank-sub">Wipes: ${r.wipes}</div>
+            <div class="sb-row ${r.pos <= 3 ? `top-${r.pos}` : ''} ${live ? 'is-live' : ''}">
+                <span class="sb-pos">#${r.pos}</span>
+                <div class="sb-player">
+                    <span class="sb-avatar-ring"><img class="sb-avatar" src="${escapeHtml(avatar)}" alt=""></span>
+                    <div>
+                        <div class="sb-name">${escapeHtml(name)} ${flag} ${live ? '<span class="sb-live">Directo</span>' : ''}</div>
+                        <div class="sb-sub">Wipes: ${r.wipes}</div>
                     </div>
                 </div>
-
-                <div class="rank-points-box">
-                    <div class="rank-points">${r.points}</div>
-                    <div class="rank-points-label">Puntos</div>
+                <div class="sb-points">${r.points} <small>pts</small></div>
+                <div class="sb-life">
+                    <div class="sb-bar ${total ? '' : 'empty'}"><i style="width:${alivePct}%"></i></div>
+                    <div class="sb-counts"><span>${r.alive_count} vivos</span><span>${r.dead_count} muertos</span></div>
                 </div>
-
-                <div class="rank-status-box">
-                    <span class="status-pill pill-alive"><span>Vivos</span><span>${r.alive_count}</span></span>
-                    <span class="status-pill pill-dead"><span>Muertos</span><span>${r.dead_count}</span></span>
+                <div class="sb-pips">${pips(GYMS, r.gyms_done, r.gyms_flawless, 1)}</div>
+                <div class="sb-league">
+                    <div class="sb-pips">${pips(E4, r.e4_done, r.e4_flawless, 9)}</div>
+                    <div class="sb-pips">${pips(E4, r.e4_rematch_done, r.e4_rematch_flawless, 14)}</div>
                 </div>
-
-                <div class="rank-gyms-box">
-                    <div class="gym-tabs">
-                        <button type="button"
-                                class="gym-tab ${activeTab === 'gyms' ? 'active' : ''}"
-                                data-gym-tab="gyms">
-                            Gimnasios <span class="gym-tab-count">${gymsDone.length}/8</span>
-                        </button>
-                        <button type="button"
-                                class="gym-tab ${activeTab === 'liga' ? 'active' : ''}"
-                                data-gym-tab="liga">
-                            Liga <span class="gym-tab-count">${e4Total}/10</span>
-                        </button>
-                    </div>
-
-                    <div class="gym-tab-panel ${activeTab === 'gyms' ? 'active' : ''}" data-gym-panel="gyms">
-                        <div class="badge-row">${gymPips}</div>
-                    </div>
-
-                    <div class="gym-tab-panel ${activeTab === 'liga' ? 'active' : ''}" data-gym-panel="liga">
-                        <div class="liga-row">
-                            <span class="liga-tag">1ª</span>
-                            <div class="badge-row">${e4Row1}</div>
-                        </div>
-                        <div class="liga-row">
-                            <span class="liga-tag">2ª</span>
-                            <div class="badge-row">${e4Row2}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="rank-twitch-box">
-                    ${twitchHtml}
-                </div>
-            </div>
-        `;
+                <div class="sb-link">${twitch}</div>
+            </div>`;
     }).join('');
 }
 
@@ -183,20 +156,11 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
+// Botones "Ordenar por"
 document.addEventListener('click', (e) => {
-    const tab = e.target.closest('.gym-tab');
-    if (!tab) return;
-    const box = tab.closest('.rank-gyms-box');
-    const card = tab.closest('.rank-card');
-    if (!box) return;
-
-    const target = tab.dataset.gymTab;
-    if (card && card.dataset.playerId) {
-        rankingTabState[card.dataset.playerId] = target;
-    }
-
-    box.querySelectorAll('.gym-tab').forEach(t => t.classList.toggle('active', t === tab));
-    box.querySelectorAll('.gym-tab-panel').forEach(p => {
-        p.classList.toggle('active', p.dataset.gymPanel === target);
-    });
+    const btn = e.target.closest('.sb-sort button');
+    if (!btn) return;
+    rankingSort = btn.dataset.sort;
+    btn.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === btn));
+    renderRanking();
 });

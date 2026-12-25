@@ -2,14 +2,27 @@ const dropZone = document.getElementById('drop-zone');
 const fileInput = document.getElementById('sav-file-input');
 const fileStatus = document.getElementById('file-status');
 
-dropZone.addEventListener('click', () => fileInput.click());
+let subiendo = false;
+
+const progressBar = document.createElement('progress');
+progressBar.hidden = true;
+progressBar.style.cssText = 'width:100%; accent-color:var(--accent); margin-top:0.5rem;';
+fileStatus.after(progressBar);
+
+// Avisa antes de cerrar o recargar a media subida
+window.addEventListener('beforeunload', e => { if (subiendo) e.preventDefault(); });
+
+dropZone.addEventListener('click', () => { if (!subiendo) fileInput.click(); });
 
 fileInput.addEventListener('change', async (e) => {
-    if (e.target.files.length === 0) return;
+    if (subiendo || e.target.files.length === 0) return;
 
     const file = e.target.files[0];
     fileStatus.textContent = "Procesando archivo y sincronizando...";
     fileStatus.style.color = "var(--gold)";
+    subiendo = true;
+    progressBar.hidden = false;
+    progressBar.removeAttribute('value'); // barra indeterminada mientras lee la partida
 
     try {
         const {data: {session}} = await supabaseClient.auth.getSession();
@@ -56,7 +69,13 @@ fileInput.addEventListener('change', async (e) => {
         let fusionados = 0;
         let erroresDeAsignacion = 0;
 
+        let procesados = 0;
+        progressBar.max = allMons.length;
+
         for (const item of allMons) {
+            progressBar.value = ++procesados;
+            fileStatus.textContent = `Subiendo Pokémon ${procesados} de ${allMons.length}... no cierres la página.`;
+
             const pkm = item.pkm;
             const isParty = item.isParty;
 
@@ -194,5 +213,9 @@ fileInput.addEventListener('change', async (e) => {
         console.error("Error al procesar el .sav:", error);
         fileStatus.textContent = "Error: " + (error.message || "Archivo no válido");
         fileStatus.style.color = "var(--negative)";
+    } finally {
+        subiendo = false;
+        progressBar.hidden = true;
+        fileInput.value = ''; // permite volver a elegir un archivo con el mismo nombre
     }
 });
