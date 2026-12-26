@@ -10,7 +10,14 @@ const idParam = params.get('id');
 const p1Duration = parseInt(params.get('p1') || '15000', 10); // Jugador
 const p2Duration = parseInt(params.get('p2') || '10000', 10); // Jefes
 const p3Duration = parseInt(params.get('p3') || '4000', 10);  // Marca de agua
-const refreshInterval = parseInt(params.get('refresh') || '20000', 10);
+// Cada 60 s por defecto y nunca menos de 30 s, para cuidar la cuota de Supabase
+const refreshInterval = Math.max(30000, parseInt(params.get('refresh'), 10) || 60000);
+const COLUMNS = 'id,username,avatar_url,country_code,points,alive_count,dead_count,bosses_count,'
+    + 'gyms_done,gyms_flawless,e4_done,e4_flawless,e4_rematch_done,e4_rematch_flawless';
+
+// Evita que un texto (nombre, avatar, URL) se interprete como HTML
+const escapeHtml = v => String(v ?? '').replace(/[&<>"']/g, ch =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const watermarkText = params.get('watermark') || 'NUZLOCKE RANDOMIZADO';
 
 // Estado
@@ -34,7 +41,7 @@ function sortRows(a, b) {
 }
 
 async function loadData() {
-    const { data, error } = await supabaseClient.from('ranking_view').select('*');
+    const { data, error } = await supabaseClient.from('ranking_view').select(COLUMNS);
     if (error) {
         console.error('Overlay: error al consultar ranking_view', error);
         return false;
@@ -79,14 +86,14 @@ function renderPlayer() {
     const avatar = playerData.avatar_url
         || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1b1b2e&color=ffcb05&bold=true`;
     const flag = playerData.country_code
-        ? `<img class="player-flag" src="https://flagcdn.com/w40/${playerData.country_code.toLowerCase()}.png" alt="${playerData.country_code}">`
+        ? `<img class="player-flag" src="https://flagcdn.com/w40/${escapeHtml(playerData.country_code.toLowerCase())}.png" alt="">`
         : '';
 
     el.innerHTML = `
         <div class="player-card">
-            <img class="player-avatar" src="${avatar}" alt="${name}">
+            <img class="player-avatar" src="${escapeHtml(avatar)}" alt="">
             <div class="player-info">
-                <div class="player-name">${name} ${flag}</div>
+                <div class="player-name">${escapeHtml(name)} ${flag}</div>
                 <div class="player-rank">#${playerRank}<span class="rank-total"> / ${totalPlayers}</span></div>
                 <div class="player-stats">
                     <div class="stat points"><span>Puntos</span><span class="stat-value">${playerData.points ?? 0}</span></div>
@@ -147,7 +154,7 @@ function renderBosses() {
 
 function renderWatermark() {
     const el = document.getElementById('phase-watermark');
-    el.innerHTML = `<div class="watermark">${watermarkText}</div>`;
+    el.innerHTML = `<div class="watermark">${escapeHtml(watermarkText)}</div>`;
 }
 
 function showPhase(index) {

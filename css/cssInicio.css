@@ -1365,3 +1365,30 @@ body:has(#tracker.active) .panel-body { height: calc(100vh - 140px); }
 #auth-view .auth-form { width: 100%; max-width: 420px; padding: 2rem; background: var(--panel); border: 1px solid var(--border); }
 
 @media (max-width: 800px) { .simple-page { grid-template-columns: minmax(0, 1fr); } }
+
+/* Confirmación sobre la ficha */
+#tracker .ficha .pokemon-card { position: relative; }
+#tracker .ficha .pokemon-card.asking > :not(.confirm-box) { filter: blur(6px); }
+.confirm-box { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; background: rgba(11, 12, 18, 0.6); border: 2px solid var(--tono); border-radius: inherit; color: #fff; font-size: 1.1rem; text-align: center; }
+.confirm-kill { --tono: #e5484d; }
+.confirm-sacrifice { --tono: #9b59d0; }
+.confirm-revive { --tono: #2e9e62; }
+.confirm-yes { width: 100%; padding: 0.7rem; border: 0; background: var(--tono); color: #fff; font: 700 1rem "Archivo", sans-serif; cursor: pointer; }
+.confirm-close { position: absolute; top: 0.5rem; right: 0.5rem; width: 36px; height: 36px; border: 1px solid var(--tono); background: #0b0c12; color: #fff; cursor: pointer; }
+
+/* Mensajes importantes sobre el área de contenido */
+.panel-body { grid-template-rows: minmax(0, 1fr); }
+.panel-nav { grid-area: 1 / 1; }
+.panel-views { grid-area: 1 / 2; }
+.big-box { grid-area: 1 / 2; z-index: 5; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; margin: clamp(0.75rem, 2vw, 2rem); padding: 2rem; border: 2px solid #e5484d; background: #170f16; text-align: center; }
+.big-box h3 { color: #fff; font-size: clamp(2rem, 4vw, 3.5rem); font-stretch: 62%; font-weight: 800; text-transform: uppercase; }
+.big-box p { max-width: 52ch; font-size: 1.15rem; line-height: 1.6; }
+.big-box label { display: grid; gap: 0.5rem; color: var(--text-dim); }
+.big-box input { padding: 0.7rem; background: #0b0c12; border: 1px solid var(--border); color: #fff; font: inherit; text-align: center; }
+.big-yes { min-width: 260px; padding: 0.8rem 1.5rem; border: 0; background: #e5484d; color: #fff; font: 700 1rem "Archivo", sans-serif; cursor: pointer; }
+.big-yes:disabled { opacity: 0.35; cursor: default; }
+.big-close { position: absolute; top: 0.75rem; right: 0.75rem; width: 44px; height: 44px; border: 1px solid #e5484d; background: none; color: #fff; cursor: pointer; }
+@media (max-width: 900px) { .big-box { position: fixed; inset: 0; z-index: 50; } }
+
+/* Sin ediciones mientras se sube el .sav */
+.panel-body[inert] { opacity: 0.5; }

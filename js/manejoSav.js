@@ -21,6 +21,8 @@ fileInput.addEventListener('change', async (e) => {
     fileStatus.textContent = "Procesando archivo y sincronizando...";
     fileStatus.style.color = "var(--gold)";
     subiendo = true;
+    const panel = document.querySelector('.panel-body');
+    if (panel) panel.inert = true;
     progressBar.hidden = false;
     progressBar.removeAttribute('value'); // barra indeterminada mientras lee la partida
 
@@ -68,6 +70,7 @@ fileInput.addEventListener('change', async (e) => {
         let actualizados = 0;
         let fusionados = 0;
         let erroresDeAsignacion = 0;
+        let fallidos = 0;
 
         let procesados = 0;
         progressBar.max = allMons.length;
@@ -87,12 +90,18 @@ fileInput.addEventListener('change', async (e) => {
             // --- CASO 1: Ya existe por PID ---
             const existePorPid = encountersList.find(e => e.pid === detalles.pid);
             if (existePorPid) {
+                // Si no cambió nada, no se envía nada a Supabase
+                if (existePorPid.level === detalles.level &&
+                    existePorPid.species === pkm.species &&
+                    existePorPid.is_party === isParty) continue;
+
                 // Solo se actualiza el nivel, especie e is_party. }}
-                await supabaseClient.from('encounters').update({
+                const { error } = await supabaseClient.from('encounters').update({
                     level: detalles.level,
                     species: pkm.species,
                     is_party: isParty
                 }).eq('id', existePorPid.id);
+                if (error) { console.error(error); fallidos++; continue; }
 
                 existePorPid.level = detalles.level;
                 existePorPid.species = pkm.species;
@@ -115,7 +124,7 @@ fileInput.addEventListener('change', async (e) => {
             if (registroManual) {
                 const nombreCoincide = (registroManual.species === pkm.species) || (registroManual.species === 'Desconocido');
                 if (nombreCoincide) {
-                    await supabaseClient.from('encounters').update({
+                    const { error } = await supabaseClient.from('encounters').update({
                         pid: detalles.pid,
                         species: pkm.species,
                         nickname: detalles.nickname || pkm.species,
@@ -123,6 +132,7 @@ fileInput.addEventListener('change', async (e) => {
                         status: 'alive',
                         is_party: isParty
                     }).eq('id', registroManual.id);
+                    if (error) { console.error(error); fallidos++; continue; }
 
                     registroManual.pid = detalles.pid;
                     registroManual.species = pkm.species;
@@ -196,6 +206,9 @@ fileInput.addEventListener('change', async (e) => {
                 if (!error) {
                     insertados++;
                     encountersList.push(pokemonData);
+                } else {
+                    console.error(error);
+                    fallidos++;
                 }
             }
         }
@@ -203,10 +216,18 @@ fileInput.addEventListener('change', async (e) => {
         fileStatus.textContent = `¡Sincronización! (${insertados} nuevos, ${actualizados} act., ${fusionados} fus.)`;
         fileStatus.style.color = "var(--positive)";
 
-        if (erroresDeAsignacion > 0) {
-            alert(`Atención: ${erroresDeAsignacion} Pokémon no encontraron ruta libre y fueron al Limbo (ID 999). Revisa tu tabla.`);
+        const avisos = [];
+        if (fallidos > 0) {
+            fileStatus.textContent = `Subida incompleta: ${fallidos} Pokémon no se guardaron.`;
+            fileStatus.style.color = "var(--negative)";
+            avisos.push(`${fallidos} Pokémon no se guardaron. Vuelve a subir el mismo archivo.`);
         }
+        if (erroresDeAsignacion > 0) {
+            avisos.push(`${erroresDeAsignacion} Pokémon no encontraron ruta libre y fueron al Limbo (ID 999). Revisa tu tabla.`);
+        }
+        if (avisos.length) avisar(avisos.join(' '));
 
+        invalidar();
         await loadMyPokemon();
 
     } catch (error) {
@@ -214,7 +235,9 @@ fileInput.addEventListener('change', async (e) => {
         fileStatus.textContent = "Error: " + (error.message || "Archivo no válido");
         fileStatus.style.color = "var(--negative)";
     } finally {
+        invalidar(); // aunque falle a medias, lo siguiente se lee de nuevo
         subiendo = false;
+        if (panel) panel.inert = false;
         progressBar.hidden = true;
         fileInput.value = ''; // permite volver a elegir un archivo con el mismo nombre
     }

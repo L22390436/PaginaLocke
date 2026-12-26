@@ -9,7 +9,7 @@ const twitchUser = url => twitchLink(url)?.split('/').pop().toLowerCase();
 
 // Pregunta quién está en directo, como máximo una vez por minuto
 async function refreshLive() {
-    if (Date.now() - lastLiveCheck < 60000) return;
+    if (Date.now() - lastLiveCheck < 55000) return;
     const logins = rankingRows.map(r => twitchUser(r.twitch_url)).filter(Boolean);
     if (!logins.length) return;
     lastLiveCheck = Date.now();
@@ -128,32 +128,24 @@ function renderRanking() {
     }).join('');
 }
 
-// Refresco automático cuando la pestaña está visible (cada 20 s)
-function startRankingAutoRefresh() {
-    if (rankingInterval) clearInterval(rankingInterval);
-    rankingInterval = setInterval(() => {
-        const panel = document.getElementById('ranking');
-        if (panel && panel.classList.contains('active')) {
-            loadRanking();
-        }
-    }, 5000); // antes 20000
+// Solo se consulta con el Ranking abierto y la pestaña a la vista
+let ultimaCarga = 0;
+function cargarRankingSiToca() {
+    const panel = document.getElementById('ranking');
+    if (document.visibilityState !== 'visible' || !panel?.classList.contains('active')) return;
+    if (Date.now() - ultimaCarga < 55000) return;
+    ultimaCarga = Date.now();
+    loadRanking();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    loadRanking();
-    startRankingAutoRefresh();
-
-    const btn = document.getElementById('btn-refresh-ranking');
-    if (btn) btn.addEventListener('click', loadRanking);
+    cargarRankingSiToca();
+    rankingInterval = setInterval(cargarRankingSiToca, 60000);
+    document.getElementById('btn-refresh-ranking')?.addEventListener('click', loadRanking);
 });
-
-document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-        const panel = document.getElementById('ranking');
-        if (panel && panel.classList.contains('active')) {
-            loadRanking();
-        }
-    }
+document.addEventListener('visibilitychange', cargarRankingSiToca);
+document.addEventListener('click', e => {
+    if (e.target.closest('[data-tab="ranking"]')) setTimeout(cargarRankingSiToca);
 });
 
 // Botones "Ordenar por"

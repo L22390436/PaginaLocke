@@ -123,21 +123,12 @@ function drawWheel() {
 async function calcularPuntosJugador(playerId) {
     if (!playerId) return 0;
 
-    const { data: encounters } = await supabaseClient
-        .from('encounters')
-        .select('status, species, pid')
-        .eq('player_id', playerId);
-
-    const { data: bosses } = await supabaseClient
-        .from('boss_progress')
-        .select('flawless')
-        .eq('player_id', playerId);
-
-    // Contar derrotas totales (sin traer filas, solo el count)
-    const { count: wipes } = await supabaseClient
-        .from('run_history')
-        .select('*', { count: 'exact', head: true })
-        .eq('player_id', playerId);
+    const [encounters, bosses, historial] = await Promise.all([
+        datos('encounters', playerId),
+        datos('boss_progress', playerId),
+        datos('run_history', playerId)
+    ]);
+    const wipes = historial.length;
 
     let puntos = 0;
 
@@ -162,13 +153,15 @@ async function calcularPuntosJugador(playerId) {
     return puntos;
 }
 
-// Actualiza la caché del perfil (se usa al cargar el tracker)
+// Actualiza el total del perfil solo cuando cambia
+let puntosGuardados = '';
 async function recalcularPuntos(playerId) {
     const puntos = await calcularPuntosJugador(playerId);
-    await supabaseClient
-        .from('profiles')
-        .update({ total_points: puntos })
-        .eq('id', playerId);
+    if (puntosGuardados !== `${playerId}:${puntos}`) {
+        const { error } = await supabaseClient
+            .from('profiles').update({ total_points: puntos }).eq('id', playerId);
+        if (!error) puntosGuardados = `${playerId}:${puntos}`;
+    }
     return puntos;
 }
 
@@ -181,19 +174,14 @@ async function loadBossesAndRoulette(playerId) {
 
     if (!bossContainer || !spinsEl || !btnSpin || !historyContainer) return;
 
-    const { data: bosses } = await supabaseClient
-        .from('boss_progress').select('*').eq('player_id', playerId);
-
-    const { data: spins } = await supabaseClient
-        .from('roulette_spins').select('*').eq('player_id', playerId).order('created_at', { ascending: false });
-
-    currentBossProgress = bosses || [];
-    currentSpins = spins || [];
-
-    const { data: wipes } = await supabaseClient
-        .from('run_history').select('wiped_at').eq('player_id', playerId)
-        .order('wiped_at', { ascending: false }).limit(1);
-    lastWipeAt = wipes?.length ? new Date(wipes[0].wiped_at) : 0;
+    const [bosses, spins, wipes] = await Promise.all([
+        datos('boss_progress', playerId),
+        datos('roulette_spins', playerId),
+        datos('run_history', playerId)
+    ]);
+    currentBossProgress = bosses;
+    currentSpins = [...spins].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    lastWipeAt = Math.max(0, ...wipes.map(w => new Date(w.wiped_at).getTime()));
 
     const renderBossRow = (boss) => {
         const prog = currentBossProgress.find(b => b.boss_id === boss.id);
@@ -251,10 +239,7 @@ async function loadBossesAndRoulette(playerId) {
             </div>
         `).join('');
 
-    const { data: encForDefeat } = await supabaseClient
-        .from('encounters')
-        .select('status, species, pid')
-        .eq('player_id', playerId);
+    const encForDefeat = await datos('encounters', playerId);
 
     const esFantasmaLocal = (e) =>
         e.pid === 0 && (!e.species || e.species === 'Desconocido' || e.species === '???');
@@ -284,16 +269,18 @@ window.toggleBoss = async function (bossId, bossName, isGym, isChecked) {
     if (!session) return;
 
     if (isChecked) {
-        await supabaseClient.from('boss_progress').upsert({
+        await guardar(supabaseClient.from('boss_progress').upsert({
             player_id: session.user.id,
             boss_id: bossId,
             boss_name: bossName,
             is_gym: isGym,
             flawless: false
-        }, { onConflict: 'player_id,boss_id' });
+        }, { onConflict: 'player_id,boss_id' }));
+        invalidar('boss_progress');
     } else {
-        await supabaseClient.from('boss_progress').delete()
-            .eq('player_id', session.user.id).eq('boss_id', bossId);
+        await guardar(supabaseClient.from('boss_progress').delete()
+            .eq('player_id', session.user.id).eq('boss_id', bossId));
+        invalidar('boss_progress');
     }
     await loadMyPokemon();
 };
@@ -302,9 +289,10 @@ window.toggleBossFlawless = async function (bossId, isFlawless) {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) return;
 
-    await supabaseClient.from('boss_progress')
+    await guardar(supabaseClient.from('boss_progress')
         .update({ flawless: isFlawless })
-        .eq('player_id', session.user.id).eq('boss_id', bossId);
+        .eq('player_id', session.user.id).eq('boss_id', bossId));
+    invalidar('boss_progress');
     await loadMyPokemon();
 };
 
@@ -335,6 +323,7 @@ async function spinRoulette() {
 
     // Supabase sortea y guarda el premio ANTES de animar
     const { data: selectedIndex, error } = await supabaseClient.rpc('girar_ruleta');
+    invalidar('roulette_spins');
     if (error) {
         console.error(error);
         isSpinning = false;
