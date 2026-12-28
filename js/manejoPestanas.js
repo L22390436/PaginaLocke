@@ -24,8 +24,9 @@ function activarPestana(targetId, actualizarUrl = true) {
         localStorage.setItem('nuzlocke_active_tab', targetId);
     } catch (e) { /* ignorar si está bloqueado */ }
 
-    if (targetId === 'ranking' && typeof loadRanking === 'function') {
-        loadRanking();
+    if (targetId === 'ranking') {
+        if (typeof cargarRankingSiToca === 'function') cargarRankingSiToca();
+        else if (typeof loadRanking === 'function') loadRanking();
     }
 }
 
@@ -48,17 +49,4 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     activarPestana(inicial || 'inicio', true);
-});
-
-// Sub-pestañas del Tracker (se mantienen igual)
-document.querySelectorAll('.sub-tab-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-        document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.sub-tab-content').forEach(c => c.classList.remove('active'));
-
-        e.target.classList.add('active');
-        const targetId = `subtab-${e.target.dataset.subtab}`;
-        const panel = document.getElementById(targetId);
-        if (panel) panel.classList.add('active');
-    });
 });

@@ -11,7 +11,9 @@ const btnLogout = document.getElementById('btn-logout');
 const authMessage = document.getElementById('auth-message');
 const userEmailDisplay = document.getElementById('user-email-display');
 
-// 3. Comprobar sesión y actualizar UI
+// 3. Comprobar sesión y actualizar UI (idempotente: no recarga si ya está cargado el mismo usuario)
+let currentSessionUserId = null;
+
 async function checkSession() {
     const { data: { session } } = await supabaseClient.auth.getSession();
 
@@ -19,8 +21,13 @@ async function checkSession() {
         authView.style.display = 'none';
         dashboardView.style.display = 'block';
         userEmailDisplay.textContent = session.user.email;
-        await loadMyPokemon();
+
+        if (currentSessionUserId !== session.user.id) {
+            currentSessionUserId = session.user.id;
+            await loadMyPokemon();
+        }
     } else {
+        currentSessionUserId = null;
         authView.style.display = 'block';
         dashboardView.style.display = 'none';
     }
@@ -50,4 +57,12 @@ loginForm.addEventListener('submit', async (e) => {
 btnLogout.addEventListener('click', async () => {
     await supabaseClient.auth.signOut();
     checkSession();
+});
+
+// 6. Reaccionar a cambios de sesión (expiración, logout en otra pestaña, etc.)
+let authTimer = null;
+supabaseClient.auth.onAuthStateChange((event) => {
+    if (event === 'INITIAL_SESSION') return; // ya lo maneja checkSession() al cargar
+    clearTimeout(authTimer);
+    authTimer = setTimeout(() => { checkSession(); }, 100);
 });

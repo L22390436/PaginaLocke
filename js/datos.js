@@ -4,12 +4,16 @@ const cacheDatos = new Map();
 function datos(tabla, playerId) {
     const clave = `${tabla}:${playerId}`;
     if (!cacheDatos.has(clave)) {
-        const columnas = tabla === 'encounters'
-            ? 'id,pid,species,nickname,route_id,level,status,lost_pokemon,is_party'
-            : '*';
+        const columnas = {
+            encounters: 'id,pid,species,nickname,route_id,level,status,lost_pokemon,is_party',
+            boss_progress: 'id,boss_id,boss_name,is_gym,flawless',
+            roulette_spins: 'id,prize_key,prize_name,created_at',
+            run_history: 'id,wiped_at,final_points'
+        }[tabla] || '*';
+
         const consulta = supabaseClient.from(tabla).select(columnas).eq('player_id', playerId)
             .then(({ data, error }) => {
-                if (error) { cacheDatos.delete(clave); throw error; } // un error no se guarda
+                if (error) { cacheDatos.delete(clave); throw error; }
                 return data;
             });
         cacheDatos.set(clave, consulta);

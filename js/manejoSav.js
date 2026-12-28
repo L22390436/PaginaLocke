@@ -51,7 +51,7 @@ fileInput.addEventListener('change', async (e) => {
 
         const {data: currentEncounters} = await supabaseClient
             .from('encounters')
-            .select('*')
+            .select('id,pid,species,nickname,route_id,level,status,lost_pokemon,is_party')
             .eq('player_id', playerId);
 
         const {data: extraSpins} = await supabaseClient

@@ -78,7 +78,7 @@ async function loadMyPokemon() {
 
         // 3. Columna Estado
         const statusSelect = `
-            <select class="route-select ${statusClass}" onchange="updateRouteStatus(${route.id}, this.value, '${encounter ? encounter.id : ''}')">
+            <select class="route-select ${statusClass}" onchange="updateRouteStatus(${route.id}, this.value, '${encounter ? encounter.id : ''}', ${encounter ? (encounter.pid || 0) : 0})">
                 <option value="missed" ${currentStatus === 'missed' ? 'selected' : ''}>Pendiente</option>
                 <option value="alive" ${currentStatus === 'alive' ? 'selected' : ''}>Capturado</option>
                 <option value="fainted" ${currentStatus === 'fainted' ? 'selected' : ''}>Muerto</option>
@@ -115,6 +115,11 @@ function createPokemonCardHTML(pkm) {
           <button class="btn-sacrifice" onclick="marcarSacrificado(${pkm.id})">🎲 Sacrificar (Ruleta)</button>
         `;
 
+    // Botón extra solo si el Pokémon cayó al Limbo (999)
+    const moveButton = pkm.route_id === 999
+        ? `<button class="btn-huevo" onclick="moverAHuevo(${pkm.id})">🥚 Mover a Huevo (205)</button>`
+        : '';
+
     return `
         <div class="pokemon-card ${statusClass}" id="card-${pkm.id}" tabindex="0">
             <img class="sprite" data-species="${pkm.species}" alt="" width="96" height="96">
@@ -126,6 +131,7 @@ function createPokemonCardHTML(pkm) {
             <p class="pkm-route">${routeName}</p>
             <p class="pkm-status">${statusText}</p>
             ${actionButton}
+            ${moveButton}
         </div>
     `;
 }
@@ -151,19 +157,44 @@ window.revivirPokemon = async function (encounterId) {
     await loadMyPokemon();
 };
 
-window.updateRouteStatus = async function (routeId, newStatus, encounterId) {
+window.moverAHuevo = async function (encounterId) {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) return;
 
-    // Si existe un registro, lo verificamos si es una captura real confirmada por el .sav
-    if (encounterId) {
-        const { data: current } = await supabaseClient
-            .from('encounters')
-            .select('pid')
-            .eq('id', encounterId)
-            .single();
+    // Comprobar si el hueco 205 está libre
+    const { data: existentes, error: errCheck } = await supabaseClient
+        .from('encounters')
+        .select('id')
+        .eq('player_id', session.user.id)
+        .eq('route_id', 205);
 
-        const esCapturadoReal = current && current.pid && current.pid > 0;
+    if (errCheck) {
+        console.error(errCheck);
+        avisar('No se pudo comprobar el hueco del huevo. Inténtalo de nuevo.');
+        return;
+    }
+    if (existentes && existentes.length > 0) {
+        avisar('El hueco del Huevo (205) ya está ocupado. Libera ese hueco antes de mover otro Pokémon ahí.');
+        return;
+    }
+
+    const ok = await guardar(
+        supabaseClient.from('encounters').update({ route_id: 205 }).eq('id', encounterId)
+    );
+    if (!ok) return;
+
+    invalidar('encounters');
+    await loadMyPokemon();
+    avisar('Pokémon movido a Huevo de Aquarinto (205).');
+};
+
+window.updateRouteStatus = async function (routeId, newStatus, encounterId, pid) {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return;
+
+    // Si existe un registro, verificamos si es una captura real confirmada por el .sav
+    if (encounterId) {
+        const esCapturadoReal = Number(pid) > 0;
 
         if (esCapturadoReal && newStatus !== 'alive') {
             avisar("Este Pokémon ya fue capturado (confirmado por tu .sav). Para marcarlo como debilitado o sacrificado usa el botón en su tarjeta. Para anular una ruta, hazlo antes de capturar.");

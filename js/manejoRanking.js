@@ -58,7 +58,11 @@ async function loadRanking() {
     const list = document.getElementById('ranking-list');
     if (!list) return;
 
-    const { data, error } = await supabaseClient.from('ranking_view').select('*');
+    ultimaCarga = Date.now(); // evita dobles cargas
+
+    const { data, error } = await supabaseClient
+        .from('ranking_view')
+        .select('id,username,avatar_url,country_code,twitch_url,points,alive_count,dead_count,wipes,bosses_count,gyms_done,gyms_flawless,e4_done,e4_flawless,e4_rematch_done,e4_rematch_flawless');
 
     if (error) {
         console.error("Error al cargar ranking:", error);

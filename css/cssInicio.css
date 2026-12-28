@@ -443,6 +443,23 @@ body {
     color: var(--text);
 }
 
+.btn-huevo {
+    margin-top: 0.5rem;
+    background: #1a3a4a;
+    color: #7dd3fc;
+    border: 1px solid #2a6a8a;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    width: 100%;
+    transition: 0.2s;
+}
+.btn-huevo:hover {
+    background: #2a6a8a;
+    color: #ffffff;
+}
+
 /* Selector de estado */
 .route-select {
     width: 100%;
