@@ -13,6 +13,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap"/>
     <link rel="stylesheet" href="css/cssInicio.css"/>
+    <link rel="stylesheet" href="css/cssAyudas.css"/>
+    <link rel="stylesheet" href="css/cssCalendario.css"/>
 </head>
 <body>
 <header class="site-header">
@@ -23,6 +25,7 @@
     <nav class="tabs" role="tablist" aria-label="Navegación principal">
         <button class="tab-button active" role="tab" aria-selected="true" data-tab="inicio">Inicio</button>
         <button class="tab-button" role="tab" aria-selected="false" data-tab="reglas">Reglas e información</button>
+        <button class="tab-button" role="tab" aria-selected="false" data-tab="calendario">Calendario</button>
         <button class="tab-button" role="tab" aria-selected="false" data-tab="creditos">Créditos y legal</button>
         <span class="tabs-divider" aria-hidden="true"></span>
         <button class="tab-button" role="tab" aria-selected="false" data-tab="ranking">Ranking</button>
@@ -116,16 +119,20 @@
                     <li><strong>Eevee. Se entiende que este Pokémon es especial, así que si se encuentra uno o varios, se pueden capturar, pero cada uno tendrá que terminar en una evolución diferente.</strong></li>
                     <li><strong>Si el juego se crashea o se interrumpe por un error, se tendrá que hacer todo de nuevo al pie de la letra hasta donde se haya llegado.</strong></li>
                     <li><strong>Si se ocupa el uso de una MO para continuar el juego y solo un Pokémon muerto puede aprenderla, se podrá utilizar el Pokémon únicamente para cumplir con el avance del juego.</strong></li>
+                    <li><strong>Puedes jugar en el Casino para obtener las fichas necesarias si entre los Pokémon que te aparecieron quieres uno que vale mucho. También puedes comprar fichas. Por defecto, debes comprar el de 180 fichas.</strong></li>
                 </ol>
 
                 <h3 class="section-title" id="considerar">Cosas a considerar</h3>
                 <ol class="rules-list" start="1">
                     <li><strong>Habrá inmunidad antes del primer gimnasio. Eso quiere decir que las muertes no cuentan, sin embargo, si hay al menos un Pokémon debilitado contra el líder, no se ganarán los puntos por gimnasio perfecto.</strong></li>
                     <li><strong>Si un Pokémon se excede del nivel máximo del líder de gimnasio / alto mando / campeón, este no podrá ser utilizado en ningún caso hasta que se cumpla la regla del techo de líderes. Por ejemplo, si el techo es de nivel 43 y se tiene un Pokémon de nivel 44 o más, no podrá usarse en encuentros salvajes, estáticos o líderes / alto mando / campeón.</strong></li>
-                    <li><strong>Vamos a ir a saco. Movimientos OHKO y Mismodestino ESTARÁN ACTIVADOS.</strong></li>
-                    <li><strong>Los legendarios están desactivados.</strong></li>
+                    <li><strong>Movimientos OHKO y Mismodestino ESTÁN ACTIVADOS.</strong></li>
+                    <li><strong>El uso de Repelente está permitido.</strong></li>
                     <li><strong>Al no haber legendarios estáticos, se sustituirán por Pokémon aleatorios. Para compensar esto, se podrá capturar y usar al Pokémon que haya salido independientemente de si ya se tiene o no.</strong></li>
                     <li><strong>Al momento de enfrentarse al Alto Mando, se podrán comprar las medicinas equivalentes a los Pokémon vivos. Por ejemplo, si se tienen treinta (30) Pokémon vivos, podrán ser treinta (30) medicinas.</strong></li>
+                    <li><strong>La única forma de poder comprar piedras evolutivas es por medio de la ruleta.</strong></li>
+                    <li><strong>Solo puedes adquirir un Pokémon del Casino.</strong></li>
+                    <li><strong>Solo podrás comprar una MT del Casino. Todas tendrán un valor de 4.500 fichas.</strong></li>
                 </ol>
 
                 <h3 class="section-title" id="rom">Información de la ROM</h3>
@@ -133,34 +140,36 @@
                     <li><strong>Es una ROM de Pokémon Fire Red traducida al español.</strong></li>
                     <li><strong>Los movimientos están divididos en físico y especial.</strong></li>
                     <li><strong>Puedes correr desde el primer momento, además de poder correr en interiores.</strong></li>
+                    <li><strong>Los Pokémon legendarios están desactivados.</strong></li>
                     <li><strong>Los objetos, los nombres de Pokémon y el tipo de entrenador están en minúsculas. Lo demás se queda en mayúsculas.</strong></li>
                     <li><strong>El jugador se voltea cuando le hablan.</strong></li>
                     <li><strong>Las MT son infinitas y las MO se pueden olvidar.</strong></li>
+                    <li><strong>Se obtendrá la Pokédex Nacional al inicio del juego.</strong></li>
+                    <li><strong>Todos los repelentes cuentan con un sistema parecido al de los juegos Blanco y Negro.</strong></li>
                 </ol>
 
                 <h3 class="section-title" id="randomizacion">Randomización de la ROM</h3>
                 <ol class="rules-list" start="1">
                     <li><strong>Las habilidades son aleatorias y los Pokémon pueden tener una de dos habilidades.</strong></li>
                     <li><strong>Los Pokémon iniciales son aleatorios, sin embargo, son Pokémon de tres etapas evolutivas.</strong></li>
-                    <li><strong>Los Pokémon estáticos son aleatorios.</strong></li>
+                    <li><strong>Los Pokémon estáticos (incluidos los del Casino) son aleatorios.</strong></li>
                     <li><strong>Los movimientos que los Pokémon aprenden son aleatorios.</strong></li>
                     <li><strong>Los NPC tendrán Pokémon aleatorios y con mejores sets de movimientos. Además, los líderes / alto mando / campeón siempre tendrán seis Pokémon. El nivel de fuerza será similar (es decir, el equipo buscará el balance a como sería el combate sin aleatorizar).</strong></li>
                     <li><strong>Los Pokémon salvajes no son aleatorios. No hay nivel de fuerza similar (es decir, no habrá un balance en las rutas; por ejemplo, puede salir un Tyranitar en la primera ruta).</strong></li>
                     <li><strong>No hay ningún factor de aleatoriedad en las MT y MO, se quedan igual. Sin embargo, la compatibilidad (la posibilidad de que los Pokémon puedan aprenderla) es aleatoria (por ejemplo, puede pasar que Alakazam no pueda aprender Psíquico). Lo mismo con los tutores.</strong></li>
                     <li><strong>Los objetos del suelo (incluidos los objetos escondidos) son aleatorios.</strong></li>
-                    <li><strong>Se obtendrá la Pokédex Nacional al inicio del juego.</strong></li>
                 </ol>
 
                 <h3 class="section-title" id="evoluciones">Cambios en evoluciones</h3>
                 <p class="lead">Estos Pokémon evolucionan de forma distinta a la original para facilitar el Nuzlocke.</p>
 
-                <div class="group"><h4>Nivel 10</h4><div class="evo-grid">
+                <div class="group"><h4>Pokémon bebés</h4><div class="evo-grid">
                     <div class="evo-item"><span class="evo-from">Pichu</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Nv. 10</span></div><span class="evo-to">Pikachu</span></div>
                     <div class="evo-item"><span class="evo-from">Cleffa</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Nv. 10</span></div><span class="evo-to">Clefairy</span></div>
                     <div class="evo-item"><span class="evo-from">Igglybuff</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Nv. 10</span></div><span class="evo-to">Jigglypuff</span></div>
                     <div class="evo-item"><span class="evo-from">Azurill</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Nv. 10</span></div><span class="evo-to">Marill</span></div>
                 </div></div>
-                <div class="group"><h4>Nivel 20</h4><div class="evo-grid">
+                <div class="group"><h4>Intercambios. Golbat y Chansey</h4><div class="evo-grid">
                     <div class="evo-item"><span class="evo-from">Togepi</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Nv. 20</span></div><span class="evo-to">Togetic</span></div>
                 </div></div>
                 <div class="group"><h4>Nivel 40</h4><div class="evo-grid">
@@ -171,10 +180,21 @@
                     <div class="evo-item"><span class="evo-from">Golbat</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Nv. 40</span></div><span class="evo-to">Crobat</span></div>
                     <div class="evo-item"><span class="evo-from">Chansey</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Nv. 40</span></div><span class="evo-to">Blissey</span></div>
                 </div></div>
-                <div class="group"><h4>Piedras</h4><div class="evo-grid">
+                <div class="group"><h4>Eevee y Feebas</h4><div class="evo-grid">
                     <div class="evo-item"><span class="evo-from">Eevee</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Piedra Solar</span></div><span class="evo-to">Espeon</span></div>
                     <div class="evo-item"><span class="evo-from">Eevee</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Piedra Lunar</span></div><span class="evo-to">Umbreon</span></div>
                     <div class="evo-item"><span class="evo-from">Feebas</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Piedra Agua</span></div><span class="evo-to">Milotic</span></div>
+                </div></div>
+
+                <div class="group"><h4>Intercambio con objeto</h4><div class="evo-grid">
+                    <div class="evo-item"><span class="evo-from">Poliwhirl</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Roca del Rey</span></div><span class="evo-to">Politoed</span></div>
+                    <div class="evo-item"><span class="evo-from">Slowpoke</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Roca del Rey</span></div><span class="evo-to">Slowking</span></div>
+                    <div class="evo-item"><span class="evo-from">Seadra</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Escama Dragón</span></div><span class="evo-to">Kingdra</span></div>
+                    <div class="evo-item"><span class="evo-from">Onix</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Revestimiento Metálico</span></div><span class="evo-to">Steelix</span></div>
+                    <div class="evo-item"><span class="evo-from">Scyther</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Revestimiento Metálico</span></div><span class="evo-to">Scizor</span></div>
+                    <div class="evo-item"><span class="evo-from">Porygon</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Mejora</span></div><span class="evo-to">Porygon2</span></div>
+                    <div class="evo-item"><span class="evo-from">Clamperl</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Diente Marino</span></div><span class="evo-to">Huntail</span></div>
+                    <div class="evo-item"><span class="evo-from">Clamperl</span><div class="evo-method"><span class="evo-arrow">➔</span><span class="evo-condition">Escama Marina</span></div><span class="evo-to">Gorebyss</span></div>
                 </div></div>
 
                 <h3 class="section-title" id="techos">Techo de líderes</h3>
@@ -271,6 +291,7 @@
         <p class="lead">Clasificación en vivo. recuerda: esto se actualiza conforme los participantes registran
             capturas, muertes y los líderes.</p>
         <div class="sb-toolbar">
+            <p class="desempate"><strong>Orden y desempate:</strong> 1) puntos, 2) más Pokémon vivos, 3) menos muertos, 4) más jefes derrotados.</p>
             <div class="sb-sort" aria-label="Ordenar por">
                 <button type="button" data-sort="rank" class="active">Clasificación</button>
                 <button type="button" data-sort="alive">Vivos</button>
@@ -376,6 +397,24 @@
     </section>
 
     <!-- CRÉDITOS Y LEGAL -->
+    <section id="calendario" class="tab-panel" role="tabpanel">
+        <h2>Calendario</h2>
+        <p class="lead">Del lunes 11 al sábado 23 de enero de 2027. Cada tramo abre a las 00:00 (GMT-5).</p>
+        <p id="cal-cuenta" aria-live="polite"></p>
+        <div id="cal-linea"></div>
+        <div id="cal-detalle"></div>
+        <div class="cal-reglas">
+            <h3>En todos los tramos</h3>
+            <ul>
+                <li>Puedes avanzar hasta el último jefe del tramo y seguir con lo que venga después, sin enfrentar al siguiente jefe.</li>
+                <li>El nivel máximo es el del próximo jefe por enfrentar.</li>
+                <li>Si vas atrasado, puedes continuar hasta donde los avances estén desbloqueados.</li>
+                <li>Se permite acelerar el emulador; eso no adelanta las fechas.</li>
+                <li>El evento cierra el sábado 23 a las 23:59 (GMT-5).</li>
+            </ul>
+        </div>
+    </section>
+
     <section id="creditos" class="tab-panel" role="tabpanel">
         <div class="simple-page">
             <div><h2>Créditos y legal</h2><p class="lead">Proyecto hecho por y para la comunidad.</p></div>
@@ -419,6 +458,8 @@
 <script src="js/manejoRanking.js"></script>
 <script src="js/manejoCarrusel.js"></script>
 <script src="js/manejoReglas.js"></script>
+<script src="js/ayudas.js"></script>
+<script src="js/calendario.js"></script>
 <script>
     checkSession();
 </script>

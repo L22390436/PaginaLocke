@@ -1,5 +1,5 @@
 // Manejo de pestañas
-const TABS_VALIDOS = ['inicio', 'reglas', 'ranking', 'tracker', 'creditos'];
+const TABS_VALIDOS = ['inicio', 'reglas', 'calendario', 'ranking', 'tracker', 'creditos'];
 
 function activarPestana(targetId, actualizarUrl = true) {
     if (!TABS_VALIDOS.includes(targetId)) targetId = 'inicio';

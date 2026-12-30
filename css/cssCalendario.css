@@ -1,0 +1,21 @@
+.tab-container:has(#calendario.active) { max-width: 1280px; }
+#calendario { font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; }
+#calendario h2 { color: #fff; font-size: clamp(2.5rem, 5vw, 4.5rem); font-stretch: 62%; font-weight: 800; text-transform: uppercase; line-height: 1; }
+#cal-cuenta { margin: 1rem 0 1.5rem; color: #ff9d4d; font-size: 1.2rem; font-weight: 700; }
+#cal-linea { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.5rem; }
+.cal-tramo { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.8rem 0.5rem; border: 1px solid var(--border); border-top: 4px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.cal-tramo b { font-size: 1.05rem; }
+.cal-tramo em { color: #ff7a18; font-style: normal; font-weight: 800; font-size: 0.72rem; text-transform: uppercase; }
+.cal-tramo.pasado { opacity: 0.5; }
+.cal-tramo.actual { border-top-color: #ff7a18; }
+.cal-tramo[aria-pressed="true"] { border-color: #ff7a18; }
+#cal-detalle { margin: 1.5rem 0; padding: 0.5rem 0 0.5rem 1.5rem; border-left: 3px solid #ff7a18; line-height: 1.7; }
+#cal-detalle h3 { font-size: 1.8rem; font-stretch: 62%; text-transform: uppercase; }
+#cal-detalle ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; padding: 0; list-style: none; }
+#cal-detalle li { padding: 0.4rem 0.8rem; border: 1px solid var(--border); background: var(--panel); }
+#cal-detalle strong { color: #ff9d4d; }
+.cal-hora { margin-top: 0.75rem; color: var(--text-dim); font-size: 0.9rem; }
+.cal-reglas { padding-top: 1.25rem; border-top: 1px solid var(--border); line-height: 1.7; }
+.cal-reglas ul { padding-left: 1.2rem; }
+.desempate { margin: 0.5rem 0; padding: 0.6rem 0.9rem; border-left: 3px solid #ff7a18; background: var(--panel); font-size: 0.9rem; }
+@media (max-width: 760px) { #cal-linea { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,0 +1,25 @@
+/* Botón (?) */
+.ay-btn { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; margin-left: 0.6rem; vertical-align: middle; border: 0; border-radius: 50%; background: #ff7a18; color: #1a0d00; font: 800 1rem "Archivo", sans-serif; cursor: pointer; box-shadow: 0 0 10px rgba(255, 122, 24, 0.55); }
+.ay-btn:hover, .ay-btn:focus-visible { outline: 2px solid #fff; }
+
+/* Ventana con el fondo desenfocado */
+dialog.ayuda { margin: auto; padding: 0; width: min(820px, 94vw); max-height: 92vh; border: 1px solid #ff7a18; background: #12121f; color: #eaeaf5; font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; }
+dialog.ayuda::backdrop { background: rgba(8, 9, 14, 0.7); backdrop-filter: blur(8px); }
+.ay-caja { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.9rem; padding: 2rem 1.25rem 1.5rem; }
+.ay-x { position: absolute; top: 0.6rem; right: 0.6rem; width: 36px; height: 36px; border: 1px solid #2e2e4d; background: none; color: #fff; cursor: pointer; }
+.ay-caja h3 { color: #fff; font-size: 2rem; font-stretch: 62%; font-weight: 800; text-transform: uppercase; text-align: center; }
+.ay-medio { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; width: 100%; }
+.ay-imagen { flex: 1; display: flex; justify-content: center; min-width: 0; }
+.ay-imagen img { max-width: 100%; max-height: 42vh; border: 1px solid #2e2e4d; }
+.ay-flecha { flex: none; width: 44px; height: 44px; border: 1px solid #2e2e4d; background: none; color: #ff7a18; font-size: 1.8rem; cursor: pointer; }
+.ay-flecha[hidden] { visibility: hidden; display: block; }
+.ay-puntos { display: flex; gap: 10px; }
+.ay-puntos button { width: 10px; height: 10px; padding: 0; rotate: 45deg; border: 1px solid #ff7a18; background: none; cursor: pointer; }
+.ay-puntos button[aria-current="true"] { background: #ff7a18; }
+.ay-texto { max-width: 60ch; min-height: 6rem; line-height: 1.65; text-align: center; }
+.ay-texto strong { color: #ff9d4d; }
+.ay-texto p { margin-top: 0.75rem; }
+.ay-texto .ay-nota { padding: 0.6rem 0.8rem; border-left: 3px solid #ff7a18; background: rgba(255, 122, 24, 0.1); text-align: left; }
+.ay-texto ol { padding-left: 1.2rem; text-align: left; }
+.ay-texto table { border-collapse: collapse; min-width: min(460px, 80vw); text-align: left; }
+.ay-texto :is(th, td) { padding: 0.35rem 0.75rem; border-bottom: 1px solid #2e2e4d; }
