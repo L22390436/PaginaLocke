@@ -122,6 +122,10 @@ function vistaMarca() {
         <div class="centro"><div class="rotulo">${rotulo}</div><div class="naranja">${texto}</div></div>`;
 }
 
+let pendientes = [];
+let ultimoCambio = Date.now();
+const despues = (fn, ms) => pendientes.push(setTimeout(fn, ms));
+
 const VISTAS = [vistaGeneral, vistaLideres, vistaMarca];
 const DURACIONES = [p1Duration, p2Duration, p3Duration];
 let actual = 0;
@@ -148,12 +152,16 @@ function transicion(siguiente, completa) {
         franja.style.background = color;
         mover(franja, 'X', '-101%', '0', completa ? 450 : 300, i * (completa ? 170 : 80));
     });
-    setTimeout(() => { actual = siguiente; pintar(); }, completa ? 1200 : 550);
+    despues(() => { actual = siguiente; pintar(); }, completa ? 1200 : 550);
 
     if (completa) {
-        const esquina = { left: '486px' }, casa = { left: '244px' }, curva = 'cubic-bezier(.7,0,1,1)';
-        animar(logo, [casa, esquina], 600, 0, curva);
-        animar(logo, [esquina, casa], 600, 7700, curva);
+        const curva = 'cubic-bezier(.7,0,1,1)';
+        logo.animate([
+            { left: '244px', offset: 0, easing: curva },
+            { left: '486px', offset: 600 / 8300 },
+            { left: '486px', offset: 7700 / 8300, easing: curva },
+            { left: '244px', offset: 1 }
+        ], { duration: 8300 });
         const fila = nuevo(fx, 'siglas');
         [...siglas].forEach((letra, n) => {
             const celda = nuevo(fila, 'celda');
@@ -170,20 +178,41 @@ function transicion(siguiente, completa) {
 
     const salida = completa ? 7600 : 600, duracion = completa ? 500 : 350;
     mover(fx, 'X', '0', '101%', duracion, salida);
-    setTimeout(() => {
-        fx.getAnimations({ subtree: true }).forEach(a => a.cancel());
-        logo.getAnimations().forEach(a => a.cancel());
-        fx.replaceChildren();
+    despues(() => {
+        limpiar();
         programar();
     }, completa ? 8350 : salida + duracion + 50);
 }
 
+// Quita todo rastro de la transición: el logo y las franjas vuelven a su estado normal
+function limpiar() {
+    document.getAnimations().forEach(a => a.cancel());
+    $('fx').replaceChildren();
+    pendientes.forEach(clearTimeout);
+    pendientes = [];
+}
+
 function programar() {
-    setTimeout(() => {
+    ultimoCambio = Date.now();
+    despues(() => {
         const siguiente = (actual + 1) % VISTAS.length;
         transicion(siguiente, siguiente === 0);
     }, DURACIONES[actual]);
 }
+
+function reiniciar() {
+    limpiar();
+    actual = 0;
+    pintar();
+    programar();
+}
+
+// Si OBS pausa la fuente o el ciclo se detiene, se reinicia solo (esto es para que no se quede pegado, ok??)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reiniciar(); });
+addEventListener('obsSourceVisibleChanged', e => { if (e.detail?.visible) reiniciar(); });
+setInterval(() => {
+    if (Date.now() - ultimoCambio > DURACIONES[actual] + 20000) reiniciar();
+}, 5000);
 
 function prepararLogo() {
     const img = new Image();
